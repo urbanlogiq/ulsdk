@@ -116,7 +116,7 @@ class GovernedDocument(object):
             return self._tab.Get(flatbuffers.number_types.Int64Flags, o + self._tab.Pos)
         return 0
 
-    # What the kind lists and filters on, written by its door from the
+    # What the kind lists and filters on, written by its write function from the
     # document.
     # GovernedDocument
     def Fields(self, j):

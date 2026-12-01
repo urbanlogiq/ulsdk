@@ -106,7 +106,7 @@ pub struct GovernedDocument {
     pub document_id: ObjectId,
     /// sha256 (hex) of the document bytes; the projector verifies it.
     pub document_sha256: String,
-    /// What the kind lists and filters on, written by its door from the
+    /// What the kind lists and filters on, written by its write function from the
     /// document.
     pub fields: Option<Vec<DocumentField>>,
     /// Unique within the kind, qualified when the kind is namespaced; the

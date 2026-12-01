@@ -225,7 +225,7 @@ func (rcv *GovernedDocument) MutatePublishedAt(n int64) bool {
 	return rcv._tab.MutateInt64Slot(20, n)
 }
 
-/// What the kind lists and filters on, written by its door from the
+/// What the kind lists and filters on, written by its write function from the
 /// document.
 func (rcv *GovernedDocument) Fields(obj *DocumentField, j int) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
@@ -247,7 +247,7 @@ func (rcv *GovernedDocument) FieldsLength() int {
 	return 0
 }
 
-/// What the kind lists and filters on, written by its door from the
+/// What the kind lists and filters on, written by its write function from the
 /// document.
 func GovernedDocumentStart(builder *flatbuffers.Builder) {
 	builder.StartObject(10)

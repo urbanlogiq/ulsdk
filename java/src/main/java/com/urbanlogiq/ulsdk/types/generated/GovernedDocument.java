@@ -94,7 +94,7 @@ public final class GovernedDocument extends com.google.flatbuffers.Table {
    */
   public long publishedAt() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   /**
-   * What the kind lists and filters on, written by its door from the
+   * What the kind lists and filters on, written by its write function from the
    * document.
    */
   public DocumentField fields(int j) { return fields(new DocumentField(), j); }

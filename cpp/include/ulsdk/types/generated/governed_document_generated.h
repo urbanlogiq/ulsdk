@@ -159,7 +159,7 @@ struct GovernedDocument FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int64_t published_at() const {
     return GetField<int64_t>(VT_PUBLISHED_AT, 0);
   }
-  /// What the kind lists and filters on, written by its door from the
+  /// What the kind lists and filters on, written by its write function from the
   /// document.
   const ::flatbuffers::Vector<::flatbuffers::Offset<DocumentField>> *fields() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DocumentField>> *>(VT_FIELDS);

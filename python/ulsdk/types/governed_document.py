@@ -130,7 +130,7 @@ class GovernedDocument:
     # sha256 (hex) of the document bytes; the projector verifies it.
     document_sha256: "str"
 
-    # What the kind lists and filters on, written by its door from the
+    # What the kind lists and filters on, written by its write function from the
     # document.
     fields: Optional["List[DocumentField]"]
 

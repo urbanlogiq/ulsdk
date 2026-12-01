@@ -371,7 +371,7 @@ impl<'a> GovernedDocument<'a> {
                 .unwrap()
         }
     }
-    /// What the kind lists and filters on, written by its door from the
+    /// What the kind lists and filters on, written by its write function from the
     /// document.
     #[inline]
     pub fn fields(
