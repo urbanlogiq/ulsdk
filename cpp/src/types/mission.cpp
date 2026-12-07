@@ -99,10 +99,10 @@ Mission::Mission(const ::Mission *root)
     }
 
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     if (root->checkpoint() != nullptr) {
-        checkpoint_ = std::string(*root->checkpoint()->begin(), *root->checkpoint()->end());
+        checkpoint_ = root->checkpoint()->str();
     }
     if (root->document() != nullptr) {
         document_ = decltype(document_)(root->document());
@@ -110,8 +110,8 @@ Mission::Mission(const ::Mission *root)
     if (root->document_cid() != nullptr) {
         document_cid_ = decltype(document_cid_)(root->document_cid());
     }
-        document_sha256_ = std::string(*root->document_sha256()->begin(), *root->document_sha256()->end());
-        mission_id_ = std::string(*root->mission_id()->begin(), *root->mission_id()->end());
+        document_sha256_ = root->document_sha256()->str();
+        mission_id_ = root->mission_id()->str();
     if (root->spec() != nullptr) {
         spec_ = decltype(spec_)(root->spec());
     }

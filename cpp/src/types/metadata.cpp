@@ -44,6 +44,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ComponentData &o) 
     }
 }
 
+bool
+operator==(const ComponentData &lhs, const ComponentData &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::GeometryDataUnion>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const GeometryDataUnion &o) {
     if (std::holds_alternative<std::shared_ptr<RawGeom>>(o)) {
@@ -57,6 +73,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const GeometryDataUnion 
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const GeometryDataUnion &lhs, const GeometryDataUnion &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 std::pair<::flatbuffers::Offset<void>, ::GeometrySource>
@@ -82,6 +114,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const GeometrySource &o)
     }
 }
 
+bool
+operator==(const GeometrySource &lhs, const GeometrySource &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::TimeSource>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TimeSource &o) {
     if (std::holds_alternative<std::shared_ptr<NoTime>>(o)) {
@@ -95,6 +143,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TimeSource &o) {
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const TimeSource &lhs, const TimeSource &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 std::pair<::flatbuffers::Offset<void>, ::UlFieldRelationshipData>
@@ -118,6 +182,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const UlFieldRelationshi
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const UlFieldRelationshipData &lhs, const UlFieldRelationshipData &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 ::flatbuffers::Offset<::StringCategories>
@@ -328,7 +408,7 @@ IntRange::IntRange(const ::IntRange *root)
         display_strings_ = std::make_optional(display_strings__target);
     }
     if (root->enum_name() != nullptr) {
-        enum_name_ = std::string(*root->enum_name()->begin(), *root->enum_name()->end());
+        enum_name_ = root->enum_name()->str();
     }
     if (root->field_format() != nullptr) {
         field_format_ = decltype(field_format_)(root->field_format());
@@ -823,7 +903,7 @@ DatacatalogGeometry::DatacatalogGeometry(const ::DatacatalogGeometry *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        column_ = std::string(*root->column()->begin(), *root->column()->end());
+        column_ = root->column()->str();
 }
 
 bool
@@ -930,8 +1010,8 @@ DatacatalogLatLngGeometry::DatacatalogLatLngGeometry(const ::DatacatalogLatLngGe
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        lat_column_ = std::string(*root->lat_column()->begin(), *root->lat_column()->end());
-        lng_column_ = std::string(*root->lng_column()->begin(), *root->lng_column()->end());
+        lat_column_ = root->lat_column()->str();
+        lng_column_ = root->lng_column()->str();
 }
 
 bool
@@ -1011,7 +1091,7 @@ ColumnTime::ColumnTime(const ::ColumnTime *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        column_ = std::string(*root->column()->begin(), *root->column()->end());
+        column_ = root->column()->str();
 }
 
 bool
@@ -1331,11 +1411,11 @@ ConceptBinding::ConceptBinding(const ::ConceptBinding *root)
     }
 
     if (root->concept_() != nullptr) {
-        concept_ = std::string(*root->concept_()->begin(), *root->concept_()->end());
+        concept_ = root->concept_()->str();
     }
     confidence_ = root->confidence();
     if (root->mapped_by() != nullptr) {
-        mapped_by_ = std::string(*root->mapped_by()->begin(), *root->mapped_by()->end());
+        mapped_by_ = root->mapped_by()->str();
     }
 }
 
@@ -1431,19 +1511,19 @@ ContactInfo::ContactInfo(const ::ContactInfo *root)
     }
 
     if (root->address() != nullptr) {
-        address_ = std::string(*root->address()->begin(), *root->address()->end());
+        address_ = root->address()->str();
     }
     if (root->email() != nullptr) {
-        email_ = std::string(*root->email()->begin(), *root->email()->end());
+        email_ = root->email()->str();
     }
     if (root->name() != nullptr) {
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     }
     if (root->phone() != nullptr) {
-        phone_ = std::string(*root->phone()->begin(), *root->phone()->end());
+        phone_ = root->phone()->str();
     }
     if (root->url() != nullptr) {
-        url_ = std::string(*root->url()->begin(), *root->url()->end());
+        url_ = root->url()->str();
     }
 }
 
@@ -1525,13 +1605,13 @@ DatasetSource::DatasetSource(const ::DatasetSource *root)
     }
 
     if (root->date() != nullptr) {
-        date_ = std::string(*root->date()->begin(), *root->date()->end());
+        date_ = root->date()->str();
     }
     if (root->source() != nullptr) {
-        source_ = std::string(*root->source()->begin(), *root->source()->end());
+        source_ = root->source()->str();
     }
     if (root->url() != nullptr) {
-        url_ = std::string(*root->url()->begin(), *root->url()->end());
+        url_ = root->url()->str();
     }
 }
 
@@ -1670,16 +1750,16 @@ Document::Document(const ::Document *root)
     }
 
     if (root->display_name() != nullptr) {
-        display_name_ = std::string(*root->display_name()->begin(), *root->display_name()->end());
+        display_name_ = root->display_name()->str();
     }
     if (root->filename() != nullptr) {
-        filename_ = std::string(*root->filename()->begin(), *root->filename()->end());
+        filename_ = root->filename()->str();
     }
     if (root->mime_type() != nullptr) {
-        mime_type_ = std::string(*root->mime_type()->begin(), *root->mime_type()->end());
+        mime_type_ = root->mime_type()->str();
     }
     if (root->url() != nullptr) {
-        url_ = std::string(*root->url()->begin(), *root->url()->end());
+        url_ = root->url()->str();
     }
 }
 
@@ -1938,8 +2018,8 @@ ForeignKey::ForeignKey(const ::ForeignKey *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        column_ = std::string(*root->column()->begin(), *root->column()->end());
-        referenced_column_ = std::string(*root->referenced_column()->begin(), *root->referenced_column()->end());
+        column_ = root->column()->str();
+        referenced_column_ = root->referenced_column()->str();
     if (root->stream_id() != nullptr) {
         stream_id_ = decltype(stream_id_)(root->stream_id());
     }
@@ -2244,7 +2324,7 @@ IntegerDisplayString::IntegerDisplayString(const ::IntegerDisplayString *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        display_name_ = std::string(*root->display_name()->begin(), *root->display_name()->end());
+        display_name_ = root->display_name()->str();
     value_ = root->value();
 }
 
@@ -2483,7 +2563,7 @@ Metadata::Metadata(const ::Metadata *root)
     }
     dataset_category_ = root->dataset_category();
     if (root->description() != nullptr) {
-        description_ = std::string(*root->description()->begin(), *root->description()->end());
+        description_ = root->description()->str();
     }
     const auto &detail_sections_vector = root->detail_sections();
     if (detail_sections_vector != nullptr) {
@@ -2495,7 +2575,7 @@ Metadata::Metadata(const ::Metadata *root)
         detail_sections_ = std::make_optional(detail_sections__target);
     }
     if (root->display_name() != nullptr) {
-        display_name_ = std::string(*root->display_name()->begin(), *root->display_name()->end());
+        display_name_ = root->display_name()->str();
     }
     do_not_filter_geometry_by_viewport_ = root->do_not_filter_geometry_by_viewport();
     entity_ty_ = root->entity_ty();
@@ -2795,7 +2875,7 @@ NestedHierarchyRelationshipNode::NestedHierarchyRelationshipNode(const ::NestedH
         child_nodes_ = std::make_optional(child_nodes__target);
     }
     if (root->label() != nullptr) {
-        label_ = std::string(*root->label()->begin(), *root->label()->end());
+        label_ = root->label()->str();
     }
 }
 
@@ -2866,7 +2946,7 @@ NestedStringCategoryNode::NestedStringCategoryNode(const ::NestedStringCategoryN
         }
     }
     if (root->value() != nullptr) {
-        value_ = std::string(*root->value()->begin(), *root->value()->end());
+        value_ = root->value()->str();
     }
 }
 
@@ -2923,7 +3003,7 @@ StringAggregate::StringAggregate(const ::StringAggregate *root)
 
     count_ = root->count();
     if (root->str() != nullptr) {
-        str_ = std::string(*root->str()->begin(), *root->str()->end());
+        str_ = root->str()->str();
     }
 }
 
@@ -3238,7 +3318,7 @@ UlField::UlField(const ::UlField *root)
     }
 
     if (root->breakdown_display_name() != nullptr) {
-        breakdown_display_name_ = std::string(*root->breakdown_display_name()->begin(), *root->breakdown_display_name()->end());
+        breakdown_display_name_ = root->breakdown_display_name()->str();
     }
     if (root->component_data() != nullptr) {
         switch (root->component_data_type()) {
@@ -3295,13 +3375,13 @@ UlField::UlField(const ::UlField *root)
         default_ = decltype(default_)(root->default_());
     }
     if (root->description() != nullptr) {
-        description_ = std::string(*root->description()->begin(), *root->description()->end());
+        description_ = root->description()->str();
     }
     if (root->display_name() != nullptr) {
-        display_name_ = std::string(*root->display_name()->begin(), *root->display_name()->end());
+        display_name_ = root->display_name()->str();
     }
     if (root->field_name() != nullptr) {
-        field_name_ = std::string(*root->field_name()->begin(), *root->field_name()->end());
+        field_name_ = root->field_name()->str();
     }
     field_type_ = root->field_type();
     flags_ = root->flags();
@@ -3588,7 +3668,7 @@ UlFieldRelationship::UlFieldRelationship(const ::UlFieldRelationship *root)
         }
     }
     if (root->relationship_display_name() != nullptr) {
-        relationship_display_name_ = std::string(*root->relationship_display_name()->begin(), *root->relationship_display_name()->end());
+        relationship_display_name_ = root->relationship_display_name()->str();
     }
 }
 

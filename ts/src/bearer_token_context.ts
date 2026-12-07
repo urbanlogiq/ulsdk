@@ -90,7 +90,8 @@ export class BearerTokenContext extends RequestContext {
     };
 
     if (body != null) {
-      init.body = body;
+      // The type of `body` permits a SharedArrayBuffer. `fetch` does not.
+      init.body = body as BufferSource;
     }
 
     const response = await fetch(url, init);

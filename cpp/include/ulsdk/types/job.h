@@ -44,6 +44,11 @@ typedef std::variant<
     std::shared_ptr<ValueInstance>
 > TaskParameterValue;
 
+bool operator==(const TaskParameterValue &lhs, const TaskParameterValue &rhs);
+inline bool operator!=(const TaskParameterValue &lhs, const TaskParameterValue &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::TaskPriority;
 using ::TaskRunFlags;
 struct EmbeddedTable {

@@ -92,13 +92,13 @@ Skill::Skill(const ::Skill *root)
     }
 
     if (root->agent() != nullptr) {
-        agent_ = std::string(*root->agent()->begin(), *root->agent()->end());
+        agent_ = root->agent()->str();
     }
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     if (root->description() != nullptr) {
-        description_ = std::string(*root->description()->begin(), *root->description()->end());
+        description_ = root->description()->str();
     }
     if (root->document_cid() != nullptr) {
         document_cid_ = decltype(document_cid_)(root->document_cid());
@@ -106,8 +106,8 @@ Skill::Skill(const ::Skill *root)
     if (root->document_id() != nullptr) {
         document_id_ = decltype(document_id_)(root->document_id());
     }
-        document_sha256_ = std::string(*root->document_sha256()->begin(), *root->document_sha256()->end());
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        document_sha256_ = root->document_sha256()->str();
+        name_ = root->name()->str();
     published_at_ = root->published_at();
 }
 

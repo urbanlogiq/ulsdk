@@ -51,7 +51,7 @@ test_alter_table_operation() {
     ::ul::types::AlterTableOperation t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::AlterTableOperation deserialized = ::ul::types::AlterTableOperation(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_alter_table_operation_obj(test_alter_table_operation, "AlterTableOperation");
@@ -89,9 +89,10 @@ TypeTest test_case_obj(test_case, "Case");
 bool
 test_column() {
     ::ul::types::Column t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Column deserialized = ::ul::types::Column(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_column_obj(test_column, "Column");
@@ -101,7 +102,7 @@ test_data_catalog() {
     ::ul::types::DataCatalog t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DataCatalog deserialized = ::ul::types::DataCatalog(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_data_catalog_obj(test_data_catalog, "DataCatalog");
@@ -111,7 +112,7 @@ test_delete_query_element() {
     ::ul::types::DeleteQueryElement t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DeleteQueryElement deserialized = ::ul::types::DeleteQueryElement(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_delete_query_element_obj(test_delete_query_element, "DeleteQueryElement");
@@ -149,9 +150,10 @@ TypeTest test_do_update_obj(test_do_update, "DoUpdate");
 bool
 test_drive() {
     ::ul::types::Drive t;
+    t.path_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Drive deserialized = ::ul::types::Drive(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_drive_obj(test_drive, "Drive");
@@ -159,9 +161,10 @@ TypeTest test_drive_obj(test_drive, "Drive");
 bool
 test_drop_col() {
     ::ul::types::DropCol t;
+    t.col_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DropCol deserialized = ::ul::types::DropCol(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_drop_col_obj(test_drop_col, "DropCol");
@@ -181,7 +184,7 @@ test_expr() {
     ::ul::types::Expr t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Expr deserialized = ::ul::types::Expr(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_expr_obj(test_expr, "Expr");
@@ -211,7 +214,7 @@ test_insert_query_element() {
     ::ul::types::InsertQueryElement t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::InsertQueryElement deserialized = ::ul::types::InsertQueryElement(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_insert_query_element_obj(test_insert_query_element, "InsertQueryElement");
@@ -219,9 +222,11 @@ TypeTest test_insert_query_element_obj(test_insert_query_element, "InsertQueryEl
 bool
 test_join() {
     ::ul::types::Join t;
+    t.dest_col_ = "test value";
+    t.src_col_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Join deserialized = ::ul::types::Join(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_join_obj(test_join, "Join");
@@ -229,9 +234,10 @@ TypeTest test_join_obj(test_join, "Join");
 bool
 test_mvdb_partition() {
     ::ul::types::MvdbPartition t;
+    t.partition_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::MvdbPartition deserialized = ::ul::types::MvdbPartition(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_mvdb_partition_obj(test_mvdb_partition, "MvdbPartition");
@@ -251,7 +257,7 @@ test_on_conflict() {
     ::ul::types::OnConflict t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::OnConflict deserialized = ::ul::types::OnConflict(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_on_conflict_obj(test_on_conflict, "OnConflict");
@@ -281,7 +287,7 @@ test_placeholder() {
     ::ul::types::Placeholder t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Placeholder deserialized = ::ul::types::Placeholder(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_placeholder_obj(test_placeholder, "Placeholder");
@@ -301,7 +307,7 @@ test_query_element() {
     ::ul::types::QueryElement t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::QueryElement deserialized = ::ul::types::QueryElement(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_query_element_obj(test_query_element, "QueryElement");
@@ -319,9 +325,10 @@ TypeTest test_query_table_source_obj(test_query_table_source, "QueryTableSource"
 bool
 test_set_expr() {
     ::ul::types::SetExpr t;
+    t.col_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::SetExpr deserialized = ::ul::types::SetExpr(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_set_expr_obj(test_set_expr, "SetExpr");
@@ -341,7 +348,7 @@ test_table_source() {
     ::ul::types::TableSource t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::TableSource deserialized = ::ul::types::TableSource(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_table_source_obj(test_table_source, "TableSource");
@@ -351,7 +358,7 @@ test_table_source_instance() {
     ::ul::types::TableSourceInstance t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::TableSourceInstance deserialized = ::ul::types::TableSourceInstance(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_table_source_instance_obj(test_table_source_instance, "TableSourceInstance");
@@ -359,9 +366,11 @@ TypeTest test_table_source_instance_obj(test_table_source_instance, "TableSource
 bool
 test_time_series() {
     ::ul::types::TimeSeries t;
+    t.output_column_ = "test value";
+    t.tz_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::TimeSeries deserialized = ::ul::types::TimeSeries(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_time_series_obj(test_time_series, "TimeSeries");
@@ -391,7 +400,7 @@ test_update_query_element() {
     ::ul::types::UpdateQueryElement t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::UpdateQueryElement deserialized = ::ul::types::UpdateQueryElement(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_update_query_element_obj(test_update_query_element, "UpdateQueryElement");
@@ -409,9 +418,10 @@ TypeTest test_value_index_obj(test_value_index, "ValueIndex");
 bool
 test_value_name() {
     ::ul::types::ValueName t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ValueName deserialized = ::ul::types::ValueName(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_value_name_obj(test_value_name, "ValueName");
@@ -439,9 +449,10 @@ TypeTest test_values_obj(test_values, "Values");
 bool
 test_vector() {
     ::ul::types::Vector t;
+    t.query_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Vector deserialized = ::ul::types::Vector(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_vector_obj(test_vector, "Vector");

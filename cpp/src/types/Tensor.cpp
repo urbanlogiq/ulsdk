@@ -300,7 +300,7 @@ TensorDim::TensorDim(const ::TensorDim *root)
     }
 
     if (root->name() != nullptr) {
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     }
     size_ = root->size();
 }

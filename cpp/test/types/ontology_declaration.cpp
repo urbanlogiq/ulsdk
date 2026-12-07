@@ -9,9 +9,14 @@
 bool
 test_ontology_declaration() {
     ::ul::types::OntologyDeclaration t;
+    t.authored_by_ = "test value";
+    t.namespace_ = "test value";
+    t.ontology_id_ = "test value";
+    t.ontology_key_ = "test value";
+    t.source_sha256_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::OntologyDeclaration deserialized = ::ul::types::OntologyDeclaration(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_ontology_declaration_obj(test_ontology_declaration, "OntologyDeclaration");

@@ -21,7 +21,7 @@ test_change_op_entry() {
     ::ul::types::ChangeOpEntry t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ChangeOpEntry deserialized = ::ul::types::ChangeOpEntry(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_change_op_entry_obj(test_change_op_entry, "ChangeOpEntry");
@@ -69,9 +69,10 @@ TypeTest test_history_obj(test_history, "History");
 bool
 test_modify() {
     ::ul::types::Modify t;
+    t.col_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Modify deserialized = ::ul::types::Modify(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_modify_obj(test_modify, "Modify");
@@ -79,9 +80,10 @@ TypeTest test_modify_obj(test_modify, "Modify");
 bool
 test_new_table() {
     ::ul::types::NewTable t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::NewTable deserialized = ::ul::types::NewTable(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_new_table_obj(test_new_table, "NewTable");
@@ -109,9 +111,11 @@ TypeTest test_new_table_list_result_obj(test_new_table_list_result, "NewTableLis
 bool
 test_new_table_result() {
     ::ul::types::NewTableResult t;
+    t.error_ = "test value";
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::NewTableResult deserialized = ::ul::types::NewTableResult(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_new_table_result_obj(test_new_table_result, "NewTableResult");
@@ -121,7 +125,7 @@ test_op_entry() {
     ::ul::types::OpEntry t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::OpEntry deserialized = ::ul::types::OpEntry(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_op_entry_obj(test_op_entry, "OpEntry");
@@ -159,9 +163,10 @@ TypeTest test_rm_row_obj(test_rm_row, "RmRow");
 bool
 test_set() {
     ::ul::types::Set t;
+    t.col_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Set deserialized = ::ul::types::Set(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_set_obj(test_set, "Set");

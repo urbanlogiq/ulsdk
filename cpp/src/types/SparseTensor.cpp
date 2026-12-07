@@ -28,6 +28,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const SparseTensorIndex 
     }
 }
 
+bool
+operator==(const SparseTensorIndex &lhs, const SparseTensorIndex &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::SparseTensorIndexCOO>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const SparseTensorIndexCOO &o) {
     std::optional<decltype(builder.CreateVector(o.indicesStrides_.value()))> indicesStrides_offset = std::nullopt;

@@ -76,6 +76,11 @@ typedef std::variant<
     std::shared_ptr<VPlaceholder>
 > Value;
 
+bool operator==(const Value &lhs, const Value &rhs);
+inline bool operator!=(const Value &lhs, const Value &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::ValueTy;
 struct VBool {
     bool v_;

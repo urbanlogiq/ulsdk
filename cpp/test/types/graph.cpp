@@ -31,7 +31,7 @@ test_geom() {
     ::ul::types::Geom t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Geom deserialized = ::ul::types::Geom(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_geom_obj(test_geom, "Geom");
@@ -89,9 +89,10 @@ TypeTest test_node_query_obj(test_node_query, "NodeQuery");
 bool
 test_order_by() {
     ::ul::types::OrderBy t;
+    t.field_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::OrderBy deserialized = ::ul::types::OrderBy(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_order_by_obj(test_order_by, "OrderBy");
@@ -99,9 +100,10 @@ TypeTest test_order_by_obj(test_order_by, "OrderBy");
 bool
 test_projection() {
     ::ul::types::Projection t;
+    t.alias_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Projection deserialized = ::ul::types::Projection(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_projection_obj(test_projection, "Projection");
@@ -111,7 +113,7 @@ test_query_path_element() {
     ::ul::types::QueryPathElement t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::QueryPathElement deserialized = ::ul::types::QueryPathElement(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_query_path_element_obj(test_query_path_element, "QueryPathElement");

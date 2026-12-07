@@ -24,6 +24,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const QueryPathElementUn
     }
 }
 
+bool
+operator==(const QueryPathElementUnion &lhs, const QueryPathElementUnion &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::GeomOp>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const GeomOp &o) {
     std::vector<::flatbuffers::Offset<::Geom>> geoms_offsets = std::vector<::flatbuffers::Offset<::Geom>>();
@@ -689,7 +705,7 @@ OrderBy::OrderBy(const ::OrderBy *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        field_ = std::string(*root->field()->begin(), *root->field()->end());
+        field_ = root->field()->str();
     nulls_first_ = root->nulls_first();
     sort_ = root->sort();
     transform_ = root->transform();
@@ -746,7 +762,7 @@ Projection::Projection(const ::Projection *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        alias_ = std::string(*root->alias()->begin(), *root->alias()->end());
+        alias_ = root->alias()->str();
     predicate_ = root->predicate();
 }
 

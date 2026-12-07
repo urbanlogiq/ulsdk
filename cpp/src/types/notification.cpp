@@ -32,6 +32,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const NotificationUnion 
     }
 }
 
+bool
+operator==(const NotificationUnion &lhs, const NotificationUnion &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::Share>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Share &o) {
     std::optional<::flatbuffers::Offset<::flatbuffers::String>> dest_offset = std::nullopt;
@@ -90,10 +106,10 @@ Share::Share(const ::Share *root)
     }
 
     if (root->dest() != nullptr) {
-        dest_ = std::string(*root->dest()->begin(), *root->dest()->end());
+        dest_ = root->dest()->str();
     }
     if (root->msg() != nullptr) {
-        msg_ = std::string(*root->msg()->begin(), *root->msg()->end());
+        msg_ = root->msg()->str();
     }
     new_perms_ = root->new_perms();
     if (root->object() != nullptr) {
@@ -217,7 +233,7 @@ AccessRequest::AccessRequest(const ::AccessRequest *root)
     }
 
     if (root->msg() != nullptr) {
-        msg_ = std::string(*root->msg()->begin(), *root->msg()->end());
+        msg_ = root->msg()->str();
     }
     if (root->object() != nullptr) {
         object_ = decltype(object_)(root->object());
@@ -545,7 +561,7 @@ Response::Response(const ::Response *root)
     }
 
     if (root->msg() != nullptr) {
-        msg_ = std::string(*root->msg()->begin(), *root->msg()->end());
+        msg_ = root->msg()->str();
     }
 }
 
@@ -598,7 +614,7 @@ ShareDetails::ShareDetails(const ::ShareDetails *root)
     }
 
     if (root->msg() != nullptr) {
-        msg_ = std::string(*root->msg()->begin(), *root->msg()->end());
+        msg_ = root->msg()->str();
     }
     notify_ = root->notify();
 }

@@ -9,9 +9,10 @@
 bool
 test_access_request() {
     ::ul::types::AccessRequest t;
+    t.msg_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::AccessRequest deserialized = ::ul::types::AccessRequest(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_access_request_obj(test_access_request, "AccessRequest");
@@ -61,7 +62,7 @@ test_notification() {
     ::ul::types::Notification t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Notification deserialized = ::ul::types::Notification(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_notification_obj(test_notification, "Notification");
@@ -69,9 +70,10 @@ TypeTest test_notification_obj(test_notification, "Notification");
 bool
 test_response() {
     ::ul::types::Response t;
+    t.msg_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Response deserialized = ::ul::types::Response(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_response_obj(test_response, "Response");
@@ -79,9 +81,11 @@ TypeTest test_response_obj(test_response, "Response");
 bool
 test_share() {
     ::ul::types::Share t;
+    t.dest_ = "test value";
+    t.msg_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Share deserialized = ::ul::types::Share(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_share_obj(test_share, "Share");
@@ -89,9 +93,10 @@ TypeTest test_share_obj(test_share, "Share");
 bool
 test_share_details() {
     ::ul::types::ShareDetails t;
+    t.msg_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ShareDetails deserialized = ::ul::types::ShareDetails(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_share_details_obj(test_share_details, "ShareDetails");

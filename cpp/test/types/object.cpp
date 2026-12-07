@@ -9,9 +9,10 @@
 bool
 test_data_catalog_object() {
     ::ul::types::DataCatalogObject t;
+    t.comment_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DataCatalogObject deserialized = ::ul::types::DataCatalogObject(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_data_catalog_object_obj(test_data_catalog_object, "DataCatalogObject");

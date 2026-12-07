@@ -139,9 +139,10 @@ TypeTest test_v_null_obj(test_v_null, "VNull");
 bool
 test_v_placeholder() {
     ::ul::types::VPlaceholder t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::VPlaceholder deserialized = ::ul::types::VPlaceholder(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_v_placeholder_obj(test_v_placeholder, "VPlaceholder");
@@ -149,9 +150,10 @@ TypeTest test_v_placeholder_obj(test_v_placeholder, "VPlaceholder");
 bool
 test_v_str() {
     ::ul::types::VStr t;
+    t.v_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::VStr deserialized = ::ul::types::VStr(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_v_str_obj(test_v_str, "VStr");
@@ -269,9 +271,10 @@ TypeTest test_v_usize_obj(test_v_usize, "VUsize");
 bool
 test_value_instance() {
     ::ul::types::ValueInstance t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ValueInstance deserialized = ::ul::types::ValueInstance(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_value_instance_obj(test_value_instance, "ValueInstance");

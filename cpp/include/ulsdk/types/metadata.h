@@ -80,6 +80,11 @@ typedef std::variant<
     std::shared_ptr<Bbox>
 > ComponentData;
 
+bool operator==(const ComponentData &lhs, const ComponentData &rhs);
+inline bool operator!=(const ComponentData &lhs, const ComponentData &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::DatasetCategory;
 using ::FieldFlags;
 using ::FieldUnit;
@@ -87,6 +92,11 @@ typedef std::variant<
     std::shared_ptr<RawGeom>,
     std::shared_ptr<NodeIdPair>
 > GeometryDataUnion;
+
+bool operator==(const GeometryDataUnion &lhs, const GeometryDataUnion &rhs);
+inline bool operator!=(const GeometryDataUnion &lhs, const GeometryDataUnion &rhs) {
+    return !(lhs == rhs);
+}
 
 ///
 /// Append new variants only — a union member's position is its wire value, so
@@ -98,6 +108,11 @@ typedef std::variant<
     std::shared_ptr<WorldGraphGeometry>,
     std::shared_ptr<DatacatalogLatLngGeometry>
 > GeometrySource;
+
+bool operator==(const GeometrySource &lhs, const GeometrySource &rhs);
+inline bool operator!=(const GeometrySource &lhs, const GeometrySource &rhs) {
+    return !(lhs == rhs);
+}
 
 using ::NumericalFieldValueType;
 ///
@@ -123,12 +138,22 @@ typedef std::variant<
     std::shared_ptr<ColumnTime>
 > TimeSource;
 
+bool operator==(const TimeSource &lhs, const TimeSource &rhs);
+inline bool operator!=(const TimeSource &lhs, const TimeSource &rhs) {
+    return !(lhs == rhs);
+}
+
 typedef std::variant<
     std::shared_ptr<HierarchyRelationshipData>,
     std::shared_ptr<CategoryRelationshipData>,
     std::shared_ptr<NestedCategoryRelationshipData>,
     std::shared_ptr<NestedHierarchyRelationshipData>
 > UlFieldRelationshipData;
+
+bool operator==(const UlFieldRelationshipData &lhs, const UlFieldRelationshipData &rhs);
+inline bool operator!=(const UlFieldRelationshipData &lhs, const UlFieldRelationshipData &rhs) {
+    return !(lhs == rhs);
+}
 
 using ::UlFieldType;
 using ::UpdateCadence;

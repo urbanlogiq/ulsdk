@@ -793,7 +793,7 @@ class TileSettings:
         selected_columns = list()
         if not o.SelectedColumnsIsNone():
             for i in range(o.SelectedColumnsLength()):
-                selected_columns.append(o.SelectedColumns(i))
+                selected_columns.append(o.SelectedColumns(i).decode('utf-8'))
         text_tile_font_size = o.TextTileFontSize()
         title_str = o.Title()
         assert title_str is not None

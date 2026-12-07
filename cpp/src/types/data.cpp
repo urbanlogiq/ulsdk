@@ -57,10 +57,10 @@ AttributePair::AttributePair(const ::AttributePair *root)
     }
 
     if (root->key() != nullptr) {
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
+        key_ = root->key()->str();
     }
     if (root->value() != nullptr) {
-        value_ = std::string(*root->value()->begin(), *root->value()->end());
+        value_ = root->value()->str();
     }
 }
 
@@ -110,8 +110,8 @@ DirectionAndRoadName::DirectionAndRoadName(const ::DirectionAndRoadName *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        direction_ = std::string(*root->direction()->begin(), *root->direction()->end());
-        road_name_ = std::string(*root->road_name()->begin(), *root->road_name()->end());
+        direction_ = root->direction()->str();
+        road_name_ = root->road_name()->str();
 }
 
 bool
@@ -242,10 +242,10 @@ NamedParameter::NamedParameter(const ::NamedParameter *root)
     }
 
     if (root->description() != nullptr) {
-        description_ = std::string(*root->description()->begin(), *root->description()->end());
+        description_ = root->description()->str();
     }
     flags_ = root->flags();
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->schema() != nullptr) {
         schema_ = decltype(schema_)(root->schema());
     }
@@ -443,7 +443,7 @@ Source::Source(const ::Source *root)
     if (root->metadata_revision() != nullptr) {
         metadata_revision_ = decltype(metadata_revision_)(root->metadata_revision());
     }
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     const auto &named_parameters_vector = root->named_parameters();
     if (named_parameters_vector != nullptr) {
         decltype(named_parameters_)::value_type named_parameters__target = decltype(named_parameters_)::value_type();
@@ -468,7 +468,7 @@ Source::Source(const ::Source *root)
         }
         output_schemas_ = std::make_optional(output_schemas__target);
     }
-        url_ = std::string(*root->url()->begin(), *root->url()->end());
+        url_ = root->url()->str();
 }
 
 bool

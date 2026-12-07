@@ -79,9 +79,10 @@ TypeTest test_duration_obj(test_duration, "Duration");
 bool
 test_field() {
     ::ul::types::Field t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Field deserialized = ::ul::types::Field(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_field_obj(test_field, "Field");
@@ -139,9 +140,11 @@ TypeTest test_interval_obj(test_interval, "Interval");
 bool
 test_key_value() {
     ::ul::types::KeyValue t;
+    t.key_ = "test value";
+    t.value_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::KeyValue deserialized = ::ul::types::KeyValue(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_key_value_obj(test_key_value, "KeyValue");
@@ -269,9 +272,10 @@ TypeTest test_time_obj(test_time, "Time");
 bool
 test_timestamp() {
     ::ul::types::Timestamp t;
+    t.timezone_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Timestamp deserialized = ::ul::types::Timestamp(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_timestamp_obj(test_timestamp, "Timestamp");

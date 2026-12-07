@@ -9,9 +9,11 @@
 bool
 test_document_field() {
     ::ul::types::DocumentField t;
+    t.name_ = "test value";
+    t.value_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DocumentField deserialized = ::ul::types::DocumentField(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_document_field_obj(test_document_field, "DocumentField");
@@ -19,9 +21,15 @@ TypeTest test_document_field_obj(test_document_field, "DocumentField");
 bool
 test_governed_document() {
     ::ul::types::GovernedDocument t;
+    t.authored_by_ = "test value";
+    t.document_sha256_ = "test value";
+    t.key_ = "test value";
+    t.kind_ = "test value";
+    t.namespace_ = "test value";
+    t.title_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::GovernedDocument deserialized = ::ul::types::GovernedDocument(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_governed_document_obj(test_governed_document, "GovernedDocument");

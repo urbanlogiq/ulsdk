@@ -82,7 +82,7 @@ SourceNote::SourceNote(const ::SourceNote *root)
     }
 
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     if (root->document_cid() != nullptr) {
         document_cid_ = decltype(document_cid_)(root->document_cid());
@@ -90,11 +90,11 @@ SourceNote::SourceNote(const ::SourceNote *root)
     if (root->document_id() != nullptr) {
         document_id_ = decltype(document_id_)(root->document_id());
     }
-        document_sha256_ = std::string(*root->document_sha256()->begin(), *root->document_sha256()->end());
+        document_sha256_ = root->document_sha256()->str();
     published_at_ = root->published_at();
-        source_id_ = std::string(*root->source_id()->begin(), *root->source_id()->end());
+        source_id_ = root->source_id()->str();
     if (root->title() != nullptr) {
-        title_ = std::string(*root->title()->begin(), *root->title()->end());
+        title_ = root->title()->str();
     }
 }
 

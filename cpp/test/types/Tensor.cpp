@@ -11,7 +11,7 @@ test_tensor() {
     ::ul::types::Tensor t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Tensor deserialized = ::ul::types::Tensor(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_tensor_obj(test_tensor, "Tensor");
@@ -19,9 +19,10 @@ TypeTest test_tensor_obj(test_tensor, "Tensor");
 bool
 test_tensor_dim() {
     ::ul::types::TensorDim t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::TensorDim deserialized = ::ul::types::TensorDim(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_tensor_dim_obj(test_tensor_dim, "TensorDim");

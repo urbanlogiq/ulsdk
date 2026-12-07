@@ -399,7 +399,7 @@ class StringCategories:
         categories = list()
         if not o.CategoriesIsNone():
             for i in range(o.CategoriesLength()):
-                categories.append(o.Categories(i))
+                categories.append(o.Categories(i).decode('utf-8'))
         return cls(categories)
 
     @classmethod
@@ -3711,7 +3711,7 @@ class NestedStringCategoryNode:
         child_values = list()
         if not o.ChildValuesIsNone():
             for i in range(o.ChildValuesLength()):
-                child_values.append(o.ChildValues(i))
+                child_values.append(o.ChildValues(i).decode('utf-8'))
         value = None
         value_str = o.Value()
         if value_str is not None:

@@ -129,7 +129,7 @@ DataCatalogObject::DataCatalogObject(const ::DataCatalogObject *root)
         attributes_ = std::make_optional(attributes__target);
     }
     if (root->comment() != nullptr) {
-        comment_ = std::string(*root->comment()->begin(), *root->comment()->end());
+        comment_ = root->comment()->str();
     }
     default_mode_ = root->default_mode();
     flags_ = root->flags();

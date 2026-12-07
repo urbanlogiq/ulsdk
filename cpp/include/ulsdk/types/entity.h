@@ -38,6 +38,11 @@ typedef std::variant<
     std::shared_ptr<MultiPoint>
 > Geometry;
 
+bool operator==(const Geometry &lhs, const Geometry &rhs);
+inline bool operator!=(const Geometry &lhs, const Geometry &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::NodeTy;
 struct Point {
     std::vector<float> point_geo_;

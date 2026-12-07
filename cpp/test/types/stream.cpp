@@ -9,9 +9,10 @@
 bool
 test_stream() {
     ::ul::types::Stream t;
+    t.url_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Stream deserialized = ::ul::types::Stream(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_stream_obj(test_stream, "Stream");

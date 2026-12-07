@@ -44,10 +44,20 @@ typedef std::variant<
     std::shared_ptr<ValueInstance>
 > ParameterValue;
 
+bool operator==(const ParameterValue &lhs, const ParameterValue &rhs);
+inline bool operator!=(const ParameterValue &lhs, const ParameterValue &rhs) {
+    return !(lhs == rhs);
+}
+
 typedef std::variant<
     std::shared_ptr<ObjectId>,
     std::shared_ptr<ContainerRef>
 > ProducerRef;
+
+bool operator==(const ProducerRef &lhs, const ProducerRef &rhs);
+inline bool operator!=(const ProducerRef &lhs, const ProducerRef &rhs) {
+    return !(lhs == rhs);
+}
 
 using ::ValuesFormatTy;
 struct ByteArray {

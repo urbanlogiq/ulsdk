@@ -81,11 +81,21 @@ typedef std::variant<
     std::shared_ptr<DropCol>
 > AlterTableOperationUnion;
 
+bool operator==(const AlterTableOperationUnion &lhs, const AlterTableOperationUnion &rhs);
+inline bool operator!=(const AlterTableOperationUnion &lhs, const AlterTableOperationUnion &rhs) {
+    return !(lhs == rhs);
+}
+
 typedef std::variant<
     std::shared_ptr<InsertConflicting>,
     std::shared_ptr<DoNothing>,
     std::shared_ptr<DoUpdate>
 > ConflictAction;
+
+bool operator==(const ConflictAction &lhs, const ConflictAction &rhs);
+inline bool operator!=(const ConflictAction &lhs, const ConflictAction &rhs) {
+    return !(lhs == rhs);
+}
 
 using ::ExplainFormat;
 typedef std::variant<
@@ -102,6 +112,11 @@ typedef std::variant<
     std::shared_ptr<AggregateFilter>
 > ExprUnion;
 
+bool operator==(const ExprUnion &lhs, const ExprUnion &rhs);
+inline bool operator!=(const ExprUnion &lhs, const ExprUnion &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::JoinTy;
 using ::QueryElementOp;
 typedef std::variant<
@@ -113,12 +128,22 @@ typedef std::variant<
     std::shared_ptr<AlterTableElement>
 > QueryElementUnion;
 
+bool operator==(const QueryElementUnion &lhs, const QueryElementUnion &rhs);
+inline bool operator!=(const QueryElementUnion &lhs, const QueryElementUnion &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::SetQuantifier;
 typedef std::variant<
     std::shared_ptr<MvdbPartition>,
     std::shared_ptr<WorklogPartition>,
     std::shared_ptr<WorklogAttributePartition>
 > TablePartition;
+
+bool operator==(const TablePartition &lhs, const TablePartition &rhs);
+inline bool operator!=(const TablePartition &lhs, const TablePartition &rhs) {
+    return !(lhs == rhs);
+}
 
 typedef std::variant<
     std::shared_ptr<DataCatalog>,
@@ -131,6 +156,11 @@ typedef std::variant<
     std::shared_ptr<Values>,
     std::shared_ptr<TimeSeries>
 > TableSourceUnion;
+
+bool operator==(const TableSourceUnion &lhs, const TableSourceUnion &rhs);
+inline bool operator!=(const TableSourceUnion &lhs, const TableSourceUnion &rhs) {
+    return !(lhs == rhs);
+}
 
 using ::TypeHint;
 using ::WindowFrameBoundTy;

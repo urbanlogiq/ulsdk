@@ -9,9 +9,10 @@
 bool
 test_attr() {
     ::ul::types::Attr t;
+    t.key_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Attr deserialized = ::ul::types::Attr(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_attr_obj(test_attr, "Attr");

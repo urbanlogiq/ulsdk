@@ -9,9 +9,13 @@
 bool
 test_mission() {
     ::ul::types::Mission t;
+    t.authored_by_ = "test value";
+    t.checkpoint_ = "test value";
+    t.document_sha256_ = "test value";
+    t.mission_id_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Mission deserialized = ::ul::types::Mission(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_mission_obj(test_mission, "Mission");

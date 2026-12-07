@@ -3493,7 +3493,7 @@ class OnConflict:
         conflict_target = list()
         if not o.ConflictTargetIsNone():
             for i in range(o.ConflictTargetLength()):
-                conflict_target.append(o.ConflictTarget(i))
+                conflict_target.append(o.ConflictTarget(i).decode('utf-8'))
         return cls(action, conflict_target)
 
     @classmethod
@@ -3568,7 +3568,7 @@ class InsertQueryElement:
         columns = list()
         if not o.ColumnsIsNone():
             for i in range(o.ColumnsLength()):
-                columns.append(o.Columns(i))
+                columns.append(o.Columns(i).decode('utf-8'))
         dest_val = o.Dest()
         if dest_val is not None:
             dest_ty = o.DestType()
@@ -3582,7 +3582,7 @@ class InsertQueryElement:
         returning = list()
         if not o.ReturningIsNone():
             for i in range(o.ReturningLength()):
-                returning.append(o.Returning(i))
+                returning.append(o.Returning(i).decode('utf-8'))
         source_obj = o.Source()
         if source_obj is not None:
             source = QueryElement.from_fbs(source_obj)

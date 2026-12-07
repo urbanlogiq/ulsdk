@@ -9,9 +9,14 @@
 bool
 test_model_manifest() {
     ::ul::types::ModelManifest t;
+    t.authored_by_ = "test value";
+    t.manifest_sha256_ = "test value";
+    t.model_id_ = "test value";
+    t.silver_ = "test value";
+    t.sources_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ModelManifest deserialized = ::ul::types::ModelManifest(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_model_manifest_obj(test_model_manifest, "ModelManifest");

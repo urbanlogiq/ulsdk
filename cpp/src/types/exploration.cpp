@@ -112,12 +112,12 @@ Exploration::Exploration(const ::Exploration *root)
     }
 
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     created_at_ = root->created_at();
-        exploration_id_ = std::string(*root->exploration_id()->begin(), *root->exploration_id()->end());
+        exploration_id_ = root->exploration_id()->str();
     if (root->mission_id() != nullptr) {
-        mission_id_ = std::string(*root->mission_id()->begin(), *root->mission_id()->end());
+        mission_id_ = root->mission_id()->str();
     }
     if (root->program_cid() != nullptr) {
         program_cid_ = decltype(program_cid_)(root->program_cid());
@@ -125,15 +125,15 @@ Exploration::Exploration(const ::Exploration *root)
     if (root->program_id() != nullptr) {
         program_id_ = decltype(program_id_)(root->program_id());
     }
-        program_sha256_ = std::string(*root->program_sha256()->begin(), *root->program_sha256()->end());
+        program_sha256_ = root->program_sha256()->str();
     if (root->requested_by() != nullptr) {
-        requested_by_ = std::string(*root->requested_by()->begin(), *root->requested_by()->end());
+        requested_by_ = root->requested_by()->str();
     }
     if (root->result_digest() != nullptr) {
-        result_digest_ = std::string(*root->result_digest()->begin(), *root->result_digest()->end());
+        result_digest_ = root->result_digest()->str();
     }
     if (root->status() != nullptr) {
-        status_ = std::string(*root->status()->begin(), *root->status()->end());
+        status_ = root->status()->str();
     }
 }
 

@@ -40,6 +40,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Geometry &o) {
     }
 }
 
+bool
+operator==(const Geometry &lhs, const Geometry &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::Point>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Point &o) {
     const decltype(builder.CreateVector(o.point_geo_)) point_geo_offset = builder.CreateVector(o.point_geo_);
@@ -494,7 +510,7 @@ GraphNode::GraphNode(const ::GraphNode *root)
     }
 
     if (root->_description() != nullptr) {
-        _description_ = std::string(*root->_description()->begin(), *root->_description()->end());
+        _description_ = root->_description()->str();
     }
     _entity_type_ = root->_entity_type();
     if (root->_geom() != nullptr) {

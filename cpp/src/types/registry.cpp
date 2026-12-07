@@ -55,7 +55,7 @@ ProjectResult::ProjectResult(const ::ProjectResult *root)
     }
     revision_ = root->revision();
     rows_ = root->rows();
-        source_hash_ = std::string(*root->source_hash()->begin(), *root->source_hash()->end());
+        source_hash_ = root->source_hash()->str();
 }
 
 bool
@@ -126,11 +126,11 @@ RegistryField::RegistryField(const ::RegistryField *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
-        pointer_ = std::string(*root->pointer()->begin(), *root->pointer()->end());
+        name_ = root->name()->str();
+        pointer_ = root->pointer()->str();
     source_ = root->source();
     if (root->transform() != nullptr) {
-        transform_ = std::string(*root->transform()->begin(), *root->transform()->end());
+        transform_ = root->transform()->str();
     }
     ty_ = root->ty();
 }
@@ -219,11 +219,11 @@ RegistryRelation::RegistryRelation(const ::RegistryRelation *root)
             columns_.emplace_back(i);
         }
     }
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
-        pointer_ = std::string(*root->pointer()->begin(), *root->pointer()->end());
+        name_ = root->name()->str();
+        pointer_ = root->pointer()->str();
     source_ = root->source();
     if (root->transform() != nullptr) {
-        transform_ = std::string(*root->transform()->begin(), *root->transform()->end());
+        transform_ = root->transform()->str();
     }
 }
 
@@ -332,8 +332,8 @@ RegistrySpec::RegistrySpec(const ::RegistrySpec *root)
             fields_.emplace_back(i);
         }
     }
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        key_ = root->key()->str();
+        name_ = root->name()->str();
     object_ty_ = root->object_ty();
     const auto &relations_vector = root->relations();
     if (relations_vector != nullptr) {
@@ -344,9 +344,9 @@ RegistrySpec::RegistrySpec(const ::RegistrySpec *root)
         }
         relations_ = std::make_optional(relations__target);
     }
-        source_field_ = std::string(*root->source_field()->begin(), *root->source_field()->end());
-        source_format_ = std::string(*root->source_format()->begin(), *root->source_format()->end());
-        source_hash_field_ = std::string(*root->source_hash_field()->begin(), *root->source_hash_field()->end());
+        source_field_ = root->source_field()->str();
+        source_format_ = root->source_format()->str();
+        source_hash_field_ = root->source_hash_field()->str();
     version_ = root->version();
 }
 
@@ -417,7 +417,7 @@ RegistryTable::RegistryTable(const ::RegistryTable *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->stream() != nullptr) {
         stream_ = decltype(stream_)(root->stream());
     }
@@ -477,7 +477,7 @@ RegistryTables::RegistryTables(const ::RegistryTables *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        spec_ = std::string(*root->spec()->begin(), *root->spec()->end());
+        spec_ = root->spec()->str();
     const auto &tables_vector = root->tables();
     if (tables_vector != nullptr) {
         tables_.reserve(tables_vector->size());

@@ -31,7 +31,7 @@ test_message() {
     ::ul::types::Message t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Message deserialized = ::ul::types::Message(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_message_obj(test_message, "Message");

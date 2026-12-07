@@ -50,9 +50,9 @@ DocumentField::DocumentField(const ::DocumentField *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->value() != nullptr) {
-        value_ = std::string(*root->value()->begin(), *root->value()->end());
+        value_ = root->value()->str();
     }
 }
 
@@ -170,7 +170,7 @@ GovernedDocument::GovernedDocument(const ::GovernedDocument *root)
     }
 
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     if (root->document_cid() != nullptr) {
         document_cid_ = decltype(document_cid_)(root->document_cid());
@@ -178,7 +178,7 @@ GovernedDocument::GovernedDocument(const ::GovernedDocument *root)
     if (root->document_id() != nullptr) {
         document_id_ = decltype(document_id_)(root->document_id());
     }
-        document_sha256_ = std::string(*root->document_sha256()->begin(), *root->document_sha256()->end());
+        document_sha256_ = root->document_sha256()->str();
     const auto &fields_vector = root->fields();
     if (fields_vector != nullptr) {
         decltype(fields_)::value_type fields__target = decltype(fields_)::value_type();
@@ -188,14 +188,14 @@ GovernedDocument::GovernedDocument(const ::GovernedDocument *root)
         }
         fields_ = std::make_optional(fields__target);
     }
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
-        kind_ = std::string(*root->kind()->begin(), *root->kind()->end());
+        key_ = root->key()->str();
+        kind_ = root->kind()->str();
     if (root->namespace_() != nullptr) {
-        namespace_ = std::string(*root->namespace_()->begin(), *root->namespace_()->end());
+        namespace_ = root->namespace_()->str();
     }
     published_at_ = root->published_at();
     if (root->title() != nullptr) {
-        title_ = std::string(*root->title()->begin(), *root->title()->end());
+        title_ = root->title()->str();
     }
 }
 

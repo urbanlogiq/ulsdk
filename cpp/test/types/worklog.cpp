@@ -19,9 +19,10 @@ TypeTest test_byte_array_obj(test_byte_array, "ByteArray");
 bool
 test_container_ref() {
     ::ul::types::ContainerRef t;
+    t.image_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ContainerRef deserialized = ::ul::types::ContainerRef(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_container_ref_obj(test_container_ref, "ContainerRef");
@@ -29,9 +30,11 @@ TypeTest test_container_ref_obj(test_container_ref, "ContainerRef");
 bool
 test_git_ref() {
     ::ul::types::GitRef t;
+    t.commitish_ = "test value";
+    t.repo_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::GitRef deserialized = ::ul::types::GitRef(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_git_ref_obj(test_git_ref, "GitRef");
@@ -61,7 +64,7 @@ test_producer() {
     ::ul::types::Producer t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Producer deserialized = ::ul::types::Producer(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_producer_obj(test_producer, "Producer");
@@ -79,9 +82,11 @@ TypeTest test_tile_data_obj(test_tile_data, "TileData");
 bool
 test_tile_settings() {
     ::ul::types::TileSettings t;
+    t.field_name_ = "test value";
+    t.title_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::TileSettings deserialized = ::ul::types::TileSettings(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_tile_settings_obj(test_tile_settings, "TileSettings");
@@ -99,9 +104,10 @@ TypeTest test_user_settings_obj(test_user_settings, "UserSettings");
 bool
 test_work_log() {
     ::ul::types::WorkLog t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::WorkLog deserialized = ::ul::types::WorkLog(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_work_log_obj(test_work_log, "WorkLog");
@@ -109,9 +115,10 @@ TypeTest test_work_log_obj(test_work_log, "WorkLog");
 bool
 test_worklog_parameter() {
     ::ul::types::WorklogParameter t;
+    t.key_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::WorklogParameter deserialized = ::ul::types::WorklogParameter(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_worklog_parameter_obj(test_worklog_parameter, "WorklogParameter");

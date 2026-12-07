@@ -50,6 +50,11 @@ typedef std::variant<
     std::shared_ptr<Restore>
 > ChangeOp;
 
+bool operator==(const ChangeOp &lhs, const ChangeOp &rhs);
+inline bool operator!=(const ChangeOp &lhs, const ChangeOp &rhs) {
+    return !(lhs == rhs);
+}
+
 ///
 /// Table Ops are used to modify the contents of a table.
 ///
@@ -60,10 +65,20 @@ typedef std::variant<
     std::shared_ptr<Append>
 > Op;
 
+bool operator==(const Op &lhs, const Op &rhs);
+inline bool operator!=(const Op &lhs, const Op &rhs) {
+    return !(lhs == rhs);
+}
+
 typedef std::variant<
     std::shared_ptr<ObjectId>,
     std::shared_ptr<Schema>
 > TableFrom;
+
+bool operator==(const TableFrom &lhs, const TableFrom &rhs);
+inline bool operator!=(const TableFrom &lhs, const TableFrom &rhs) {
+    return !(lhs == rhs);
+}
 
 struct Modify {
     std::string col_;

@@ -26,6 +26,11 @@ typedef std::variant<
     std::shared_ptr<Sha256>
 > Digest;
 
+bool operator==(const Digest &lhs, const Digest &rhs);
+inline bool operator!=(const Digest &lhs, const Digest &rhs) {
+    return !(lhs == rhs);
+}
+
 struct Sha256 {
     std::vector<uint8_t> b_;
 

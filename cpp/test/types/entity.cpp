@@ -19,9 +19,10 @@ TypeTest test_graph_edge_obj(test_graph_edge, "GraphEdge");
 bool
 test_graph_node() {
     ::ul::types::GraphNode t;
+    t._description_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::GraphNode deserialized = ::ul::types::GraphNode(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_graph_node_obj(test_graph_node, "GraphNode");

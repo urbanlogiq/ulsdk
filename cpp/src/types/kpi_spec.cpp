@@ -115,7 +115,7 @@ KpiSpec::KpiSpec(const ::KpiSpec *root)
     }
 
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     if (root->bronze() != nullptr) {
         bronze_ = decltype(bronze_)(root->bronze());
@@ -129,14 +129,14 @@ KpiSpec::KpiSpec(const ::KpiSpec *root)
     if (root->document_id() != nullptr) {
         document_id_ = decltype(document_id_)(root->document_id());
     }
-        document_sha256_ = std::string(*root->document_sha256()->begin(), *root->document_sha256()->end());
-        kpi_ = std::string(*root->kpi()->begin(), *root->kpi()->end());
+        document_sha256_ = root->document_sha256()->str();
+        kpi_ = root->kpi()->str();
     published_at_ = root->published_at();
     if (root->service_system() != nullptr) {
-        service_system_ = std::string(*root->service_system()->begin(), *root->service_system()->end());
+        service_system_ = root->service_system()->str();
     }
     if (root->title() != nullptr) {
-        title_ = std::string(*root->title()->begin(), *root->title()->end());
+        title_ = root->title()->str();
     }
     version_ = root->version();
 }

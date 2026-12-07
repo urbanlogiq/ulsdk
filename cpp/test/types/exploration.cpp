@@ -9,9 +9,16 @@
 bool
 test_exploration() {
     ::ul::types::Exploration t;
+    t.authored_by_ = "test value";
+    t.exploration_id_ = "test value";
+    t.mission_id_ = "test value";
+    t.program_sha256_ = "test value";
+    t.requested_by_ = "test value";
+    t.result_digest_ = "test value";
+    t.status_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Exploration deserialized = ::ul::types::Exploration(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_exploration_obj(test_exploration, "Exploration");

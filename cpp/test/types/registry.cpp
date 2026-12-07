@@ -9,9 +9,10 @@
 bool
 test_project_result() {
     ::ul::types::ProjectResult t;
+    t.source_hash_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ProjectResult deserialized = ::ul::types::ProjectResult(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_project_result_obj(test_project_result, "ProjectResult");
@@ -19,9 +20,12 @@ TypeTest test_project_result_obj(test_project_result, "ProjectResult");
 bool
 test_registry_field() {
     ::ul::types::RegistryField t;
+    t.name_ = "test value";
+    t.pointer_ = "test value";
+    t.transform_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::RegistryField deserialized = ::ul::types::RegistryField(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_registry_field_obj(test_registry_field, "RegistryField");
@@ -29,9 +33,12 @@ TypeTest test_registry_field_obj(test_registry_field, "RegistryField");
 bool
 test_registry_relation() {
     ::ul::types::RegistryRelation t;
+    t.name_ = "test value";
+    t.pointer_ = "test value";
+    t.transform_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::RegistryRelation deserialized = ::ul::types::RegistryRelation(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_registry_relation_obj(test_registry_relation, "RegistryRelation");
@@ -39,9 +46,14 @@ TypeTest test_registry_relation_obj(test_registry_relation, "RegistryRelation");
 bool
 test_registry_spec() {
     ::ul::types::RegistrySpec t;
+    t.key_ = "test value";
+    t.name_ = "test value";
+    t.source_field_ = "test value";
+    t.source_format_ = "test value";
+    t.source_hash_field_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::RegistrySpec deserialized = ::ul::types::RegistrySpec(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_registry_spec_obj(test_registry_spec, "RegistrySpec");
@@ -49,9 +61,10 @@ TypeTest test_registry_spec_obj(test_registry_spec, "RegistrySpec");
 bool
 test_registry_table() {
     ::ul::types::RegistryTable t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::RegistryTable deserialized = ::ul::types::RegistryTable(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_registry_table_obj(test_registry_table, "RegistryTable");
@@ -59,9 +72,10 @@ TypeTest test_registry_table_obj(test_registry_table, "RegistryTable");
 bool
 test_registry_tables() {
     ::ul::types::RegistryTables t;
+    t.spec_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::RegistryTables deserialized = ::ul::types::RegistryTables(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_registry_tables_obj(test_registry_tables, "RegistryTables");

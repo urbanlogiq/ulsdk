@@ -28,6 +28,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ChangeOp &o) {
     }
 }
 
+bool
+operator==(const ChangeOp &lhs, const ChangeOp &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::Op>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Op &o) {
     if (std::holds_alternative<std::shared_ptr<Set>>(o)) {
@@ -51,6 +67,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Op &o) {
     }
 }
 
+bool
+operator==(const Op &lhs, const Op &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::TableFrom>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TableFrom &o) {
     if (std::holds_alternative<std::shared_ptr<ObjectId>>(o)) {
@@ -64,6 +96,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TableFrom &o) {
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const TableFrom &lhs, const TableFrom &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 ::flatbuffers::Offset<::Modify>
@@ -115,7 +163,7 @@ Modify::Modify(const ::Modify *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        col_ = std::string(*root->col()->begin(), *root->col()->end());
+        col_ = root->col()->str();
     if (root->previous() != nullptr) {
         previous_ = decltype(previous_)(root->previous());
     }
@@ -271,7 +319,7 @@ Set::Set(const ::Set *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        col_ = std::string(*root->col()->begin(), *root->col()->end());
+        col_ = root->col()->str();
     if (root->row() != nullptr) {
         row_ = decltype(row_)(root->row());
     }
@@ -846,7 +894,7 @@ NewTable::NewTable(const ::NewTable *root)
         }
     }
     migrate_ = root->migrate();
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->parent() != nullptr) {
         parent_ = decltype(parent_)(root->parent());
     }
@@ -1037,12 +1085,12 @@ NewTableResult::NewTableResult(const ::NewTableResult *root)
 
     adopted_ = root->adopted();
     if (root->error() != nullptr) {
-        error_ = std::string(*root->error()->begin(), *root->error()->end());
+        error_ = root->error()->str();
     }
     if (root->id() != nullptr) {
         id_ = decltype(id_)(root->id());
     }
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
 }
 
 bool

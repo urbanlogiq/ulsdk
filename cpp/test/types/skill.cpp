@@ -9,9 +9,14 @@
 bool
 test_skill() {
     ::ul::types::Skill t;
+    t.agent_ = "test value";
+    t.authored_by_ = "test value";
+    t.description_ = "test value";
+    t.document_sha256_ = "test value";
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Skill deserialized = ::ul::types::Skill(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_skill_obj(test_skill, "Skill");

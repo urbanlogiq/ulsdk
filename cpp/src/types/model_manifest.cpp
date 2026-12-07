@@ -112,7 +112,7 @@ ModelManifest::ModelManifest(const ::ModelManifest *root)
     }
 
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     if (root->bundle() != nullptr) {
         bundle_ = decltype(bundle_)(root->bundle());
@@ -126,13 +126,13 @@ ModelManifest::ModelManifest(const ::ModelManifest *root)
     if (root->manifest_cid() != nullptr) {
         manifest_cid_ = decltype(manifest_cid_)(root->manifest_cid());
     }
-        manifest_sha256_ = std::string(*root->manifest_sha256()->begin(), *root->manifest_sha256()->end());
-        model_id_ = std::string(*root->model_id()->begin(), *root->model_id()->end());
+        manifest_sha256_ = root->manifest_sha256()->str();
+        model_id_ = root->model_id()->str();
     if (root->silver() != nullptr) {
-        silver_ = std::string(*root->silver()->begin(), *root->silver()->end());
+        silver_ = root->silver()->str();
     }
     if (root->sources() != nullptr) {
-        sources_ = std::string(*root->sources()->begin(), *root->sources()->end());
+        sources_ = root->sources()->str();
     }
     tier_ = root->tier();
 }

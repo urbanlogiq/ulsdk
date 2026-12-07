@@ -9,9 +9,14 @@
 bool
 test_kpi_spec() {
     ::ul::types::KpiSpec t;
+    t.authored_by_ = "test value";
+    t.document_sha256_ = "test value";
+    t.kpi_ = "test value";
+    t.service_system_ = "test value";
+    t.title_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::KpiSpec deserialized = ::ul::types::KpiSpec(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_kpi_spec_obj(test_kpi_spec, "KpiSpec");

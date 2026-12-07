@@ -24,6 +24,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const AlterTableOperatio
     }
 }
 
+bool
+operator==(const AlterTableOperationUnion &lhs, const AlterTableOperationUnion &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::ConflictAction>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ConflictAction &o) {
     if (std::holds_alternative<std::shared_ptr<InsertConflicting>>(o)) {
@@ -41,6 +57,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ConflictAction &o)
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const ConflictAction &lhs, const ConflictAction &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 std::pair<::flatbuffers::Offset<void>, ::ExprUnion>
@@ -94,6 +126,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ExprUnion &o) {
     }
 }
 
+bool
+operator==(const ExprUnion &lhs, const ExprUnion &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::QueryElementUnion>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const QueryElementUnion &o) {
     if (std::holds_alternative<std::shared_ptr<UnaryQueryElement>>(o)) {
@@ -125,6 +173,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const QueryElementUnion 
     }
 }
 
+bool
+operator==(const QueryElementUnion &lhs, const QueryElementUnion &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::TablePartition>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TablePartition &o) {
     if (std::holds_alternative<std::shared_ptr<MvdbPartition>>(o)) {
@@ -142,6 +206,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TablePartition &o)
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const TablePartition &lhs, const TablePartition &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 std::pair<::flatbuffers::Offset<void>, ::TableSourceUnion>
@@ -185,6 +265,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TableSourceUnion &
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const TableSourceUnion &lhs, const TableSourceUnion &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 ::flatbuffers::Offset<::AddCol>
@@ -278,7 +374,7 @@ DropCol::DropCol(const ::DropCol *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        col_ = std::string(*root->col()->begin(), *root->col()->end());
+        col_ = root->col()->str();
 }
 
 bool
@@ -538,7 +634,7 @@ Column::Column(const ::Column *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->source() != nullptr) {
         source_ = decltype(source_)(root->source());
     }
@@ -1240,7 +1336,7 @@ ValueName::ValueName(const ::ValueName *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
 }
 
 bool
@@ -1770,7 +1866,7 @@ MvdbPartition::MvdbPartition(const ::MvdbPartition *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        partition_ = std::string(*root->partition()->begin(), *root->partition()->end());
+        partition_ = root->partition()->str();
 }
 
 bool
@@ -2305,7 +2401,7 @@ Vector::Vector(const ::Vector *root)
         limit_ = decltype(limit_)(root->limit());
     }
     max_distance_ = root->max_distance();
-        query_ = std::string(*root->query()->begin(), *root->query()->end());
+        query_ = root->query()->str();
 }
 
 bool
@@ -2453,7 +2549,7 @@ Drive::Drive(const ::Drive *root)
     }
 
     if (root->path() != nullptr) {
-        path_ = std::string(*root->path()->begin(), *root->path()->end());
+        path_ = root->path()->str();
     }
     if (root->root() != nullptr) {
         root_ = decltype(root_)(root->root());
@@ -2584,10 +2680,10 @@ TimeSeries::TimeSeries(const ::TimeSeries *root)
     infer_bounds_ = root->infer_bounds();
     interval_months_ = root->interval_months();
     interval_ms_ = root->interval_ms();
-        output_column_ = std::string(*root->output_column()->begin(), *root->output_column()->end());
+        output_column_ = root->output_column()->str();
     start_ms_ = root->start_ms();
     if (root->tz() != nullptr) {
-        tz_ = std::string(*root->tz()->begin(), *root->tz()->end());
+        tz_ = root->tz()->str();
     }
 }
 
@@ -3371,11 +3467,11 @@ Join::Join(const ::Join *root)
     }
 
     if (root->dest_col() != nullptr) {
-        dest_col_ = std::string(*root->dest_col()->begin(), *root->dest_col()->end());
+        dest_col_ = root->dest_col()->str();
     }
     dest_idx_ = root->dest_idx();
     if (root->src_col() != nullptr) {
-        src_col_ = std::string(*root->src_col()->begin(), *root->src_col()->end());
+        src_col_ = root->src_col()->str();
     }
     src_idx_ = root->src_idx();
     ty_ = root->ty();
@@ -3436,7 +3532,7 @@ SetExpr::SetExpr(const ::SetExpr *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        col_ = std::string(*root->col()->begin(), *root->col()->end());
+        col_ = root->col()->str();
     if (root->expr() != nullptr) {
         expr_ = decltype(expr_)(root->expr());
     }

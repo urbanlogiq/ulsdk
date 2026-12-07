@@ -91,6 +91,11 @@ typedef std::variant<
     std::shared_ptr<LargeListView>
 > Type;
 
+bool operator==(const Type &lhs, const Type &rhs);
+inline bool operator!=(const Type &lhs, const Type &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::UnionMode;
 ///
 /// These are stored in the flatbuffer in the Type union below

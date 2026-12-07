@@ -9,9 +9,11 @@
 bool
 test_attribute_pair() {
     ::ul::types::AttributePair t;
+    t.key_ = "test value";
+    t.value_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::AttributePair deserialized = ::ul::types::AttributePair(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_attribute_pair_obj(test_attribute_pair, "AttributePair");
@@ -19,9 +21,11 @@ TypeTest test_attribute_pair_obj(test_attribute_pair, "AttributePair");
 bool
 test_direction_and_road_name() {
     ::ul::types::DirectionAndRoadName t;
+    t.direction_ = "test value";
+    t.road_name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DirectionAndRoadName deserialized = ::ul::types::DirectionAndRoadName(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_direction_and_road_name_obj(test_direction_and_road_name, "DirectionAndRoadName");
@@ -39,9 +43,11 @@ TypeTest test_direction_and_road_names_obj(test_direction_and_road_names, "Direc
 bool
 test_named_parameter() {
     ::ul::types::NamedParameter t;
+    t.description_ = "test value";
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::NamedParameter deserialized = ::ul::types::NamedParameter(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_named_parameter_obj(test_named_parameter, "NamedParameter");
@@ -59,9 +65,11 @@ TypeTest test_output_schema_obj(test_output_schema, "OutputSchema");
 bool
 test_source() {
     ::ul::types::Source t;
+    t.name_ = "test value";
+    t.url_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Source deserialized = ::ul::types::Source(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_source_obj(test_source, "Source");

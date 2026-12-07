@@ -29,9 +29,10 @@ TypeTest test_category_relationship_data_obj(test_category_relationship_data, "C
 bool
 test_column_time() {
     ::ul::types::ColumnTime t;
+    t.column_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ColumnTime deserialized = ::ul::types::ColumnTime(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_column_time_obj(test_column_time, "ColumnTime");
@@ -39,9 +40,11 @@ TypeTest test_column_time_obj(test_column_time, "ColumnTime");
 bool
 test_concept_binding() {
     ::ul::types::ConceptBinding t;
+    t.concept_ = "test value";
+    t.mapped_by_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ConceptBinding deserialized = ::ul::types::ConceptBinding(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_concept_binding_obj(test_concept_binding, "ConceptBinding");
@@ -49,9 +52,14 @@ TypeTest test_concept_binding_obj(test_concept_binding, "ConceptBinding");
 bool
 test_contact_info() {
     ::ul::types::ContactInfo t;
+    t.address_ = "test value";
+    t.email_ = "test value";
+    t.name_ = "test value";
+    t.phone_ = "test value";
+    t.url_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ContactInfo deserialized = ::ul::types::ContactInfo(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_contact_info_obj(test_contact_info, "ContactInfo");
@@ -59,9 +67,10 @@ TypeTest test_contact_info_obj(test_contact_info, "ContactInfo");
 bool
 test_datacatalog_geometry() {
     ::ul::types::DatacatalogGeometry t;
+    t.column_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DatacatalogGeometry deserialized = ::ul::types::DatacatalogGeometry(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_datacatalog_geometry_obj(test_datacatalog_geometry, "DatacatalogGeometry");
@@ -69,9 +78,11 @@ TypeTest test_datacatalog_geometry_obj(test_datacatalog_geometry, "DatacatalogGe
 bool
 test_datacatalog_lat_lng_geometry() {
     ::ul::types::DatacatalogLatLngGeometry t;
+    t.lat_column_ = "test value";
+    t.lng_column_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DatacatalogLatLngGeometry deserialized = ::ul::types::DatacatalogLatLngGeometry(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_datacatalog_lat_lng_geometry_obj(test_datacatalog_lat_lng_geometry, "DatacatalogLatLngGeometry");
@@ -79,9 +90,12 @@ TypeTest test_datacatalog_lat_lng_geometry_obj(test_datacatalog_lat_lng_geometry
 bool
 test_dataset_source() {
     ::ul::types::DatasetSource t;
+    t.date_ = "test value";
+    t.source_ = "test value";
+    t.url_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DatasetSource deserialized = ::ul::types::DatasetSource(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_dataset_source_obj(test_dataset_source, "DatasetSource");
@@ -119,9 +133,13 @@ TypeTest test_detail_section_obj(test_detail_section, "DetailSection");
 bool
 test_document() {
     ::ul::types::Document t;
+    t.display_name_ = "test value";
+    t.filename_ = "test value";
+    t.mime_type_ = "test value";
+    t.url_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Document deserialized = ::ul::types::Document(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_document_obj(test_document, "Document");
@@ -159,9 +177,11 @@ TypeTest test_float_range_obj(test_float_range, "FloatRange");
 bool
 test_foreign_key() {
     ::ul::types::ForeignKey t;
+    t.column_ = "test value";
+    t.referenced_column_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ForeignKey deserialized = ::ul::types::ForeignKey(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_foreign_key_obj(test_foreign_key, "ForeignKey");
@@ -171,7 +191,7 @@ test_geometry_data() {
     ::ul::types::GeometryData t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::GeometryData deserialized = ::ul::types::GeometryData(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_geometry_data_obj(test_geometry_data, "GeometryData");
@@ -209,9 +229,10 @@ TypeTest test_int_aggregate_obj(test_int_aggregate, "IntAggregate");
 bool
 test_int_range() {
     ::ul::types::IntRange t;
+    t.enum_name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::IntRange deserialized = ::ul::types::IntRange(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_int_range_obj(test_int_range, "IntRange");
@@ -219,9 +240,10 @@ TypeTest test_int_range_obj(test_int_range, "IntRange");
 bool
 test_integer_display_string() {
     ::ul::types::IntegerDisplayString t;
+    t.display_name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::IntegerDisplayString deserialized = ::ul::types::IntegerDisplayString(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_integer_display_string_obj(test_integer_display_string, "IntegerDisplayString");
@@ -229,9 +251,11 @@ TypeTest test_integer_display_string_obj(test_integer_display_string, "IntegerDi
 bool
 test_metadata() {
     ::ul::types::Metadata t;
+    t.description_ = "test value";
+    t.display_name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Metadata deserialized = ::ul::types::Metadata(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_metadata_obj(test_metadata, "Metadata");
@@ -269,9 +293,10 @@ TypeTest test_nested_hierarchy_relationship_data_obj(test_nested_hierarchy_relat
 bool
 test_nested_hierarchy_relationship_node() {
     ::ul::types::NestedHierarchyRelationshipNode t;
+    t.label_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::NestedHierarchyRelationshipNode deserialized = ::ul::types::NestedHierarchyRelationshipNode(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_nested_hierarchy_relationship_node_obj(test_nested_hierarchy_relationship_node, "NestedHierarchyRelationshipNode");
@@ -289,9 +314,10 @@ TypeTest test_nested_string_categories_obj(test_nested_string_categories, "Neste
 bool
 test_nested_string_category_node() {
     ::ul::types::NestedStringCategoryNode t;
+    t.value_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::NestedStringCategoryNode deserialized = ::ul::types::NestedStringCategoryNode(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_nested_string_category_node_obj(test_nested_string_category_node, "NestedStringCategoryNode");
@@ -339,9 +365,10 @@ TypeTest test_raw_geom_obj(test_raw_geom, "RawGeom");
 bool
 test_string_aggregate() {
     ::ul::types::StringAggregate t;
+    t.str_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::StringAggregate deserialized = ::ul::types::StringAggregate(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_string_aggregate_obj(test_string_aggregate, "StringAggregate");
@@ -379,9 +406,13 @@ TypeTest test_u_int_aggregate_obj(test_u_int_aggregate, "UIntAggregate");
 bool
 test_ul_field() {
     ::ul::types::UlField t;
+    t.breakdown_display_name_ = "test value";
+    t.description_ = "test value";
+    t.display_name_ = "test value";
+    t.field_name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::UlField deserialized = ::ul::types::UlField(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_ul_field_obj(test_ul_field, "UlField");
@@ -389,9 +420,10 @@ TypeTest test_ul_field_obj(test_ul_field, "UlField");
 bool
 test_ul_field_relationship() {
     ::ul::types::UlFieldRelationship t;
+    t.relationship_display_name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::UlFieldRelationship deserialized = ::ul::types::UlFieldRelationship(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_ul_field_relationship_obj(test_ul_field_relationship, "UlFieldRelationship");

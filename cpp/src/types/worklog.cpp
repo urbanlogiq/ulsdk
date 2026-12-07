@@ -32,6 +32,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ParameterValue &o)
     }
 }
 
+bool
+operator==(const ParameterValue &lhs, const ParameterValue &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::ProducerRef>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ProducerRef &o) {
     if (std::holds_alternative<std::shared_ptr<ObjectId>>(o)) {
@@ -45,6 +61,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ProducerRef &o) {
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const ProducerRef &lhs, const ProducerRef &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 ::flatbuffers::Offset<::ByteArray>
@@ -172,7 +204,7 @@ ContainerRef::ContainerRef(const ::ContainerRef *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        image_ = std::string(*root->image()->begin(), *root->image()->end());
+        image_ = root->image()->str();
 }
 
 bool
@@ -218,8 +250,8 @@ GitRef::GitRef(const ::GitRef *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        commitish_ = std::string(*root->commitish()->begin(), *root->commitish()->end());
-        repo_ = std::string(*root->repo()->begin(), *root->repo()->end());
+        commitish_ = root->commitish()->str();
+        repo_ = root->repo()->str();
 }
 
 bool
@@ -475,7 +507,7 @@ TileSettings::TileSettings(const ::TileSettings *root)
     aggregation_ = root->aggregation();
     category_ = root->category();
     chart_type_ = root->chart_type();
-        field_name_ = std::string(*root->field_name()->begin(), *root->field_name()->end());
+        field_name_ = root->field_name()->str();
     group_others_ = root->group_others();
     is_record_count_tile_ = root->is_record_count_tile();
     is_relationship_field_ = root->is_relationship_field();
@@ -494,7 +526,7 @@ TileSettings::TileSettings(const ::TileSettings *root)
         }
     }
     text_tile_font_size_ = root->text_tile_font_size();
-        title_ = std::string(*root->title()->begin(), *root->title()->end());
+        title_ = root->title()->str();
     values_format_ = root->values_format();
 }
 
@@ -787,7 +819,7 @@ WorkLog::WorkLog(const ::WorkLog *root)
         job_id_ = decltype(job_id_)(root->job_id());
     }
     if (root->name() != nullptr) {
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     }
     const auto &output_streams_vector = root->output_streams();
     if (output_streams_vector != nullptr) {
@@ -892,7 +924,7 @@ WorklogParameter::WorklogParameter(const ::WorklogParameter *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
+        key_ = root->key()->str();
     if (root->value() != nullptr) {
         switch (root->value_type()) {
             case ::ParameterValue::NONE: throw std::runtime_error("unexpected none variant");

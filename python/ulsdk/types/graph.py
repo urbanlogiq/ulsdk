@@ -185,7 +185,7 @@ class NodeQuery:
         descriptions = list()
         if not o.DescriptionsIsNone():
             for i in range(o.DescriptionsLength()):
-                descriptions.append(o.Descriptions(i))
+                descriptions.append(o.Descriptions(i).decode('utf-8'))
         entity_tys = list()
         if not o.EntityTysIsNone():
             for i in range(o.EntityTysLength()):

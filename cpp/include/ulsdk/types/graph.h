@@ -39,6 +39,11 @@ typedef std::variant<
     std::shared_ptr<EdgeQuery>
 > QueryPathElementUnion;
 
+bool operator==(const QueryPathElementUnion &lhs, const QueryPathElementUnion &rhs);
+inline bool operator!=(const QueryPathElementUnion &lhs, const QueryPathElementUnion &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::ValueTransform;
 struct GeomOp {
     std::vector<Geom> geoms_;

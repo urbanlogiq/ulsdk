@@ -48,6 +48,11 @@ typedef std::variant<
     std::shared_ptr<ObjectRef>
 > Entry;
 
+bool operator==(const Entry &lhs, const Entry &rhs);
+inline bool operator!=(const Entry &lhs, const Entry &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::EntryTy;
 typedef std::variant<
     std::shared_ptr<ListFile>,
@@ -55,6 +60,11 @@ typedef std::variant<
     std::shared_ptr<ListObject>,
     std::shared_ptr<TopLevelDirectory>
 > ListEntry;
+
+bool operator==(const ListEntry &lhs, const ListEntry &rhs);
+inline bool operator!=(const ListEntry &lhs, const ListEntry &rhs) {
+    return !(lhs == rhs);
+}
 
 using ::StorageTier;
 struct File {

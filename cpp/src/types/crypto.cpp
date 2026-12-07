@@ -20,6 +20,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Digest &o) {
     }
 }
 
+bool
+operator==(const Digest &lhs, const Digest &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::Sha256>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Sha256 &o) {
     const decltype(builder.CreateVector(o.b_)) b_offset = builder.CreateVector(o.b_);
@@ -103,7 +119,7 @@ CryptHeader::CryptHeader(const ::CryptHeader *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        kid_ = std::string(*root->kid()->begin(), *root->kid()->end());
+        kid_ = root->kid()->str();
     const auto &nonce_vector = root->nonce();
     if (nonce_vector != nullptr) {
         std::copy(nonce_vector->begin(), nonce_vector->end(), std::back_inserter(nonce_));
@@ -215,7 +231,7 @@ Signature::Signature(const ::Signature *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        kid_ = std::string(*root->kid()->begin(), *root->kid()->end());
+        kid_ = root->kid()->str();
     const auto &sig_vector = root->sig();
     if (sig_vector != nullptr) {
         std::copy(sig_vector->begin(), sig_vector->end(), std::back_inserter(sig_));

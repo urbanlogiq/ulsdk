@@ -37,6 +37,11 @@ typedef std::variant<
     std::shared_ptr<DriveChange>
 > NotificationUnion;
 
+bool operator==(const NotificationUnion &lhs, const NotificationUnion &rhs);
+inline bool operator!=(const NotificationUnion &lhs, const NotificationUnion &rhs) {
+    return !(lhs == rhs);
+}
+
 using ::ReadStatus;
 using ::RequestStatus;
 struct Share {

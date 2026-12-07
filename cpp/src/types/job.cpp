@@ -28,6 +28,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TaskParameterValue
     }
 }
 
+bool
+operator==(const TaskParameterValue &lhs, const TaskParameterValue &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::EmbeddedTable>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const EmbeddedTable &o) {
     const decltype(builder.CreateVector(o.v_)) v_offset = builder.CreateVector(o.v_);
@@ -152,7 +168,7 @@ Schematic::Schematic(const ::Schematic *root)
         }
     }
     if (root->name() != nullptr) {
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     }
     const auto &nodes_vector = root->nodes();
     if (nodes_vector != nullptr) {
@@ -406,7 +422,7 @@ DeprecatedTaskParameter::DeprecatedTaskParameter(const ::DeprecatedTaskParameter
     }
 
     flags_ = root->flags();
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
+        key_ = root->key()->str();
     if (root->obj() != nullptr) {
         obj_ = decltype(obj_)(root->obj());
     }
@@ -654,7 +670,7 @@ Node::Node(const ::Node *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->obj() != nullptr) {
         obj_ = decltype(obj_)(root->obj());
     }
@@ -1001,12 +1017,12 @@ Task::Task(const ::Task *root)
     }
     last_updated_ = root->last_updated();
     if (root->last_updated_by_pod() != nullptr) {
-        last_updated_by_pod_ = std::string(*root->last_updated_by_pod()->begin(), *root->last_updated_by_pod()->end());
+        last_updated_by_pod_ = root->last_updated_by_pod()->str();
     }
     if (root->message() != nullptr) {
-        message_ = std::string(*root->message()->begin(), *root->message()->end());
+        message_ = root->message()->str();
     }
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->output() != nullptr) {
         output_ = decltype(output_)(root->output());
     }
@@ -1194,7 +1210,7 @@ TaskParameter::TaskParameter(const ::TaskParameter *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
+        key_ = root->key()->str();
     if (root->value() != nullptr) {
         switch (root->value_type()) {
             case ::TaskParameterValue::NONE: throw std::runtime_error("unexpected none variant");

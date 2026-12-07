@@ -11,7 +11,7 @@ test_chunk() {
     ::ul::types::Chunk t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Chunk deserialized = ::ul::types::Chunk(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_chunk_obj(test_chunk, "Chunk");
@@ -31,7 +31,7 @@ test_directory_entry() {
     ::ul::types::DirectoryEntry t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DirectoryEntry deserialized = ::ul::types::DirectoryEntry(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_directory_entry_obj(test_directory_entry, "DirectoryEntry");
@@ -49,9 +49,13 @@ TypeTest test_directory_list_obj(test_directory_list, "DirectoryList");
 bool
 test_file() {
     ::ul::types::File t;
+    t.account_ = "test value";
+    t.container_ = "test value";
+    t.mime_ = "test value";
+    t.virus_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::File deserialized = ::ul::types::File(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_file_obj(test_file, "File");
@@ -69,9 +73,11 @@ TypeTest test_list_directory_obj(test_list_directory, "ListDirectory");
 bool
 test_list_file() {
     ::ul::types::ListFile t;
+    t.mime_ = "test value";
+    t.virus_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ListFile deserialized = ::ul::types::ListFile(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_list_file_obj(test_list_file, "ListFile");
@@ -89,9 +95,10 @@ TypeTest test_list_object_obj(test_list_object, "ListObject");
 bool
 test_list_slot() {
     ::ul::types::ListSlot t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::ListSlot deserialized = ::ul::types::ListSlot(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_list_slot_obj(test_list_slot, "ListSlot");
@@ -99,9 +106,10 @@ TypeTest test_list_slot_obj(test_list_slot, "ListSlot");
 bool
 test_move_request() {
     ::ul::types::MoveRequest t;
+    t.dest_name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::MoveRequest deserialized = ::ul::types::MoveRequest(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_move_request_obj(test_move_request, "MoveRequest");
@@ -109,9 +117,10 @@ TypeTest test_move_request_obj(test_move_request, "MoveRequest");
 bool
 test_new_link() {
     ::ul::types::NewLink t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::NewLink deserialized = ::ul::types::NewLink(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_new_link_obj(test_new_link, "NewLink");
@@ -129,9 +138,10 @@ TypeTest test_object_ref_obj(test_object_ref, "ObjectRef");
 bool
 test_slot() {
     ::ul::types::Slot t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Slot deserialized = ::ul::types::Slot(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_slot_obj(test_slot, "Slot");

@@ -29,9 +29,10 @@ TypeTest test_deprecated_run_spec_obj(test_deprecated_run_spec, "DeprecatedRunSp
 bool
 test_deprecated_task_parameter() {
     ::ul::types::DeprecatedTaskParameter t;
+    t.key_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::DeprecatedTaskParameter deserialized = ::ul::types::DeprecatedTaskParameter(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_deprecated_task_parameter_obj(test_deprecated_task_parameter, "DeprecatedTaskParameter");
@@ -69,9 +70,10 @@ TypeTest test_job_obj(test_job, "Job");
 bool
 test_node() {
     ::ul::types::Node t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Node deserialized = ::ul::types::Node(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_node_obj(test_node, "Node");
@@ -99,9 +101,10 @@ TypeTest test_run_spec_obj(test_run_spec, "RunSpec");
 bool
 test_schematic() {
     ::ul::types::Schematic t;
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Schematic deserialized = ::ul::types::Schematic(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_schematic_obj(test_schematic, "Schematic");
@@ -109,9 +112,12 @@ TypeTest test_schematic_obj(test_schematic, "Schematic");
 bool
 test_task() {
     ::ul::types::Task t;
+    t.last_updated_by_pod_ = "test value";
+    t.message_ = "test value";
+    t.name_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Task deserialized = ::ul::types::Task(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_task_obj(test_task, "Task");
@@ -129,9 +135,10 @@ TypeTest test_task_list_obj(test_task_list, "TaskList");
 bool
 test_task_parameter() {
     ::ul::types::TaskParameter t;
+    t.key_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::TaskParameter deserialized = ::ul::types::TaskParameter(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_task_parameter_obj(test_task_parameter, "TaskParameter");

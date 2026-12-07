@@ -97,7 +97,7 @@ OntologyDeclaration::OntologyDeclaration(const ::OntologyDeclaration *root)
     }
 
     if (root->authored_by() != nullptr) {
-        authored_by_ = std::string(*root->authored_by()->begin(), *root->authored_by()->end());
+        authored_by_ = root->authored_by()->str();
     }
     if (root->bronze() != nullptr) {
         bronze_ = decltype(bronze_)(root->bronze());
@@ -105,16 +105,16 @@ OntologyDeclaration::OntologyDeclaration(const ::OntologyDeclaration *root)
     if (root->bronze_cid() != nullptr) {
         bronze_cid_ = decltype(bronze_cid_)(root->bronze_cid());
     }
-        namespace_ = std::string(*root->namespace_()->begin(), *root->namespace_()->end());
-        ontology_id_ = std::string(*root->ontology_id()->begin(), *root->ontology_id()->end());
-        ontology_key_ = std::string(*root->ontology_key()->begin(), *root->ontology_key()->end());
+        namespace_ = root->namespace_()->str();
+        ontology_id_ = root->ontology_id()->str();
+        ontology_key_ = root->ontology_key()->str();
     if (root->source() != nullptr) {
         source_ = decltype(source_)(root->source());
     }
     if (root->source_cid() != nullptr) {
         source_cid_ = decltype(source_cid_)(root->source_cid());
     }
-        source_sha256_ = std::string(*root->source_sha256()->begin(), *root->source_sha256()->end());
+        source_sha256_ = root->source_sha256()->str();
 }
 
 bool

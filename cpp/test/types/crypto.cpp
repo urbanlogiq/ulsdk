@@ -9,9 +9,10 @@
 bool
 test_crypt_header() {
     ::ul::types::CryptHeader t;
+    t.kid_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::CryptHeader deserialized = ::ul::types::CryptHeader(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_crypt_header_obj(test_crypt_header, "CryptHeader");
@@ -39,9 +40,10 @@ TypeTest test_sha_256_obj(test_sha_256, "Sha256");
 bool
 test_signature() {
     ::ul::types::Signature t;
+    t.kid_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Signature deserialized = ::ul::types::Signature(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_signature_obj(test_signature, "Signature");

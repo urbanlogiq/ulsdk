@@ -120,6 +120,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Value &o) {
     }
 }
 
+bool
+operator==(const Value &lhs, const Value &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::VBool>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const VBool &o) {
 
@@ -795,7 +811,7 @@ VStr::VStr(const ::VStr *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        v_ = std::string(*root->v()->begin(), *root->v()->end());
+        v_ = root->v()->str();
 }
 
 bool
@@ -1259,7 +1275,7 @@ VPlaceholder::VPlaceholder(const ::VPlaceholder *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     ty_ = root->ty();
 }
 
@@ -1317,7 +1333,7 @@ ValueInstance::ValueInstance(const ::ValueInstance *root)
     }
 
     if (root->name() != nullptr) {
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     }
     if (root->v() != nullptr) {
         switch (root->v_type()) {

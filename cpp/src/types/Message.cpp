@@ -36,6 +36,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const MessageHeader &o) 
     }
 }
 
+bool
+operator==(const MessageHeader &lhs, const MessageHeader &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::BodyCompression>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const BodyCompression &o) {
 

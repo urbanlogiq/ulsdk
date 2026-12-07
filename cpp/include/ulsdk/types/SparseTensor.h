@@ -31,6 +31,11 @@ typedef std::variant<
     std::shared_ptr<SparseTensorIndexCSF>
 > SparseTensorIndex;
 
+bool operator==(const SparseTensorIndex &lhs, const SparseTensorIndex &rhs);
+inline bool operator!=(const SparseTensorIndex &lhs, const SparseTensorIndex &rhs) {
+    return !(lhs == rhs);
+}
+
 ///
 /// ----------------------------------------------------------------------
 /// EXPERIMENTAL: Data structures for sparse tensors

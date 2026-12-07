@@ -21,7 +21,7 @@ test_sparse_tensor() {
     ::ul::types::SparseTensor t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::SparseTensor deserialized = ::ul::types::SparseTensor(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_sparse_tensor_obj(test_sparse_tensor, "SparseTensor");

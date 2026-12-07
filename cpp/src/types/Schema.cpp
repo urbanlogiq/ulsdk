@@ -120,6 +120,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Type &o) {
     }
 }
 
+bool
+operator==(const Type &lhs, const Type &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 ::flatbuffers::Offset<::Null>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Null &) {
 
@@ -534,7 +550,7 @@ Timestamp::Timestamp(const ::Timestamp *root)
     }
 
     if (root->timezone() != nullptr) {
-        timezone_ = std::string(*root->timezone()->begin(), *root->timezone()->end());
+        timezone_ = root->timezone()->str();
     }
     unit_ = root->unit();
 }
@@ -1379,7 +1395,7 @@ Field::Field(const ::Field *root)
         dictionary_ = decltype(dictionary_)(root->dictionary());
     }
     if (root->name() != nullptr) {
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     }
     nullable_ = root->nullable();
     if (root->type() != nullptr) {
@@ -1617,10 +1633,10 @@ KeyValue::KeyValue(const ::KeyValue *root)
     }
 
     if (root->key() != nullptr) {
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
+        key_ = root->key()->str();
     }
     if (root->value() != nullptr) {
-        value_ = std::string(*root->value()->begin(), *root->value()->end());
+        value_ = root->value()->str();
     }
 }
 

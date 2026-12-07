@@ -382,7 +382,7 @@ class DataCatalogObject:
         tags = list()
         if not o.TagsIsNone():
             for i in range(o.TagsLength()):
-                tags.append(o.Tags(i))
+                tags.append(o.Tags(i).decode('utf-8'))
         time = o.Time()
         ty = DataCatalogObjectTy(o.Ty())
         user_obj = o.User()

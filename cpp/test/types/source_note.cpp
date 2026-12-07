@@ -9,9 +9,13 @@
 bool
 test_source_note() {
     ::ul::types::SourceNote t;
+    t.authored_by_ = "test value";
+    t.document_sha256_ = "test value";
+    t.source_id_ = "test value";
+    t.title_ = "test value";
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::SourceNote deserialized = ::ul::types::SourceNote(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_source_note_obj(test_source_note, "SourceNote");

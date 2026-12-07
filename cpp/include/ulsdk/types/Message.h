@@ -46,6 +46,11 @@ typedef std::variant<
     std::shared_ptr<SparseTensor>
 > MessageHeader;
 
+bool operator==(const MessageHeader &lhs, const MessageHeader &rhs);
+inline bool operator!=(const MessageHeader &lhs, const MessageHeader &rhs) {
+    return !(lhs == rhs);
+}
+
 ///
 /// Optional compression for the memory buffers constituting IPC message
 /// bodies. Intended for use with RecordBatch but could be used for other

@@ -28,6 +28,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Entry &o) {
     }
 }
 
+bool
+operator==(const Entry &lhs, const Entry &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
+}
+
 std::pair<::flatbuffers::Offset<void>, ::ListEntry>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ListEntry &o) {
     if (std::holds_alternative<std::shared_ptr<ListFile>>(o)) {
@@ -49,6 +65,22 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ListEntry &o) {
     } else { 
         throw std::runtime_error("unreachable");
     }
+}
+
+bool
+operator==(const ListEntry &lhs, const ListEntry &rhs) {
+    if (lhs.index() != rhs.index()) {
+        return false;
+    }
+    return std::visit(
+        [&rhs](const auto &l) -> bool {
+            const auto &r = std::get<std::decay_t<decltype(l)>>(rhs);
+            if (!l || !r) {
+                return !l && !r;
+            }
+            return *l == *r;
+        },
+        lhs);
 }
 
 ::flatbuffers::Offset<::File>
@@ -153,7 +185,7 @@ File::File(const ::File *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        account_ = std::string(*root->account()->begin(), *root->account()->end());
+        account_ = root->account()->str();
     appendable_ = root->appendable();
     if (root->blob() != nullptr) {
         blob_ = decltype(blob_)(root->blob());
@@ -168,7 +200,7 @@ File::File(const ::File *root)
         chunks_ = std::make_optional(chunks__target);
     }
     if (root->container() != nullptr) {
-        container_ = std::string(*root->container()->begin(), *root->container()->end());
+        container_ = root->container()->str();
     }
     if (root->digest() != nullptr) {
         switch (root->digest_type()) {
@@ -182,11 +214,11 @@ File::File(const ::File *root)
             default: throw std::runtime_error("unknown union variant");
         }
     }
-        mime_ = std::string(*root->mime()->begin(), *root->mime()->end());
+        mime_ = root->mime()->str();
     size_ = root->size();
     tier_ = root->tier();
     if (root->virus() != nullptr) {
-        virus_ = std::string(*root->virus()->begin(), *root->virus()->end());
+        virus_ = root->virus()->str();
     }
 }
 
@@ -401,10 +433,10 @@ ListFile::ListFile(const ::ListFile *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        mime_ = std::string(*root->mime()->begin(), *root->mime()->end());
+        mime_ = root->mime()->str();
     size_ = root->size();
     if (root->virus() != nullptr) {
-        virus_ = std::string(*root->virus()->begin(), *root->virus()->end());
+        virus_ = root->virus()->str();
     }
 }
 
@@ -879,7 +911,7 @@ ListSlot::ListSlot(const ::ListSlot *root)
     if (root->last_modified_by() != nullptr) {
         last_modified_by_ = decltype(last_modified_by_)(root->last_modified_by());
     }
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     size_ = root->size();
     time_ = root->time();
     user_permissions_ = root->user_permissions();
@@ -969,7 +1001,7 @@ MoveRequest::MoveRequest(const ::MoveRequest *root)
     }
 
     if (root->dest_name() != nullptr) {
-        dest_name_ = std::string(*root->dest_name()->begin(), *root->dest_name()->end());
+        dest_name_ = root->dest_name()->str();
     }
     if (root->dest_root() != nullptr) {
         dest_root_ = decltype(dest_root_)(root->dest_root());
@@ -1032,7 +1064,7 @@ NewLink::NewLink(const ::NewLink *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     if (root->obj() != nullptr) {
         obj_ = decltype(obj_)(root->obj());
     }
@@ -1115,7 +1147,7 @@ Slot::Slot(const ::Slot *root)
     if (root->id() != nullptr) {
         id_ = decltype(id_)(root->id());
     }
-        name_ = std::string(*root->name()->begin(), *root->name()->end());
+        name_ = root->name()->str();
     ty_ = root->ty();
 }
 

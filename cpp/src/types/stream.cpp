@@ -134,7 +134,7 @@ Stream::Stream(const ::Stream *root)
         }
         substreams_ = std::make_optional(substreams__target);
     }
-        url_ = std::string(*root->url()->begin(), *root->url()->end());
+        url_ = root->url()->str();
 }
 
 bool

@@ -45,7 +45,7 @@ Attr::Attr(const ::Attr *root)
         throw std::runtime_error("cannot deserialize flatbuffer type");
     }
 
-        key_ = std::string(*root->key()->begin(), *root->key()->end());
+        key_ = root->key()->str();
     if (root->v() != nullptr) {
         switch (root->v_type()) {
             case ::Value::NONE: throw std::runtime_error("unexpected none variant");
