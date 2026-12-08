@@ -91,6 +91,7 @@ export interface AdUserWithAuditLog {
   auditLog?: AuditLogEntry[];
   identities?: ObjectIdentity[];
   creationType?: string;
+  invitationPending?: boolean;
 }
 
 export interface GroupNamespace {
@@ -130,7 +131,7 @@ export interface CreateUserRequest {
 
 export interface CreateUser {
   user: AdUser;
-  password: string;
+  warnings?: string[];
 }
 
 export interface UpdateCurrentUser {
@@ -143,6 +144,7 @@ export interface UpdateUser {
   otherMails?: string[];
   orgId?: string;
   department?: string;
+  accountEnabled?: boolean;
 }
 
 export interface CreateGroup {
@@ -368,11 +370,11 @@ export async function getNamespace(
 }
 
 /**
- * Creates a new user in the directory.
+ * Creates a user and emails a link to set a password.
  *
  * @param ctx - A request context object
- * @param createUserRequest - The details which which to create the new user with
- * @returns The details of the user along with their temporary, one-time-use password.
+ * @param createUserRequest - The details of the new user.
+ * @returns The new user and any warnings about steps after account creation.
  */
 export async function createUser(
   ctx: RequestContext,
@@ -482,6 +484,27 @@ export async function deleteUser(
   const headers: Record<string, string> = {};
 
   await ctx.delete(path, params, headers);
+}
+
+/**
+ * Resends an open invitation. Returns 409 if the account is disabled or the invitation is closed.
+ *
+ * @param ctx - A request context object
+ * @param id - The ID of the user to invite
+ */
+export async function sendInvitation(
+  ctx: RequestContext,
+  id: B2cId
+): Promise<void> {
+  let path = '/v1/api/ulv2/directory/v1/user/:id/invitation';
+  path = path.replace(':id', id.toString());
+
+  const params: [string, string][] = [];
+  const headers: Record<string, string> = {};
+
+  let body: Uint8Array | null = null;
+  body = null;
+  await ctx.post(path, body, 'text/plain', params, headers);
 }
 
 /**

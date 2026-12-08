@@ -101,6 +101,14 @@ public final class AdUserWithAuditLog {
         this._creationType = value;
     }
 
+    Boolean _invitationPending;
+    public Boolean getInvitationPending() {
+        return this._invitationPending;
+    }
+    public void setInvitationPending(Boolean value) {
+        this._invitationPending = value;
+    }
+
     public java.util.Map<String, Object> toMap() {
         java.util.Map<String, Object> o = new java.util.HashMap();
         Object displayNameSerialized = null;
@@ -193,6 +201,12 @@ public final class AdUserWithAuditLog {
         }
         o.put("creationType", creationTypeSerialized);
 
+        Object invitationPendingSerialized = null;
+        if (this._invitationPending != null) {
+            invitationPendingSerialized = this._invitationPending;
+        }
+        o.put("invitationPending", invitationPendingSerialized);
+
         return o;
     }
 
@@ -284,6 +298,13 @@ public final class AdUserWithAuditLog {
         if (creationTypeValue != null) {
             this._creationType = (String)creationTypeValue;
         }
+        Object invitationPendingValue = null;
+        if (o.has("invitationPending") && !o.isNull("invitationPending")) {
+            invitationPendingValue = o.get("invitationPending");
+        }
+        if (invitationPendingValue != null) {
+            this._invitationPending = (boolean)invitationPendingValue;
+        }
     }
 
     public AdUserWithAuditLog() {
@@ -299,6 +320,7 @@ public final class AdUserWithAuditLog {
         this._auditLog = null;
         this._identities = null;
         this._creationType = null;
+        this._invitationPending = null;
     }
 
     @Override

@@ -762,6 +762,7 @@ class AdUserWithAuditLog:
     audit_log: "Optional[List[AuditLogEntry]]" = None
     identities: "Optional[List[ObjectIdentity]]" = None
     creation_type: "Optional[str]" = None
+    invitation_pending: "Optional[bool]" = None
 
     def to_dict(self) -> Dict[str, Any]:
         o = dict()
@@ -807,6 +808,9 @@ class AdUserWithAuditLog:
         o["creationType"] = None
         if self.creation_type is not None:
             o["creationType"] = self.creation_type
+        o["invitationPending"] = None
+        if self.invitation_pending is not None:
+            o["invitationPending"] = self.invitation_pending
         return o
 
     @classmethod
@@ -823,6 +827,7 @@ class AdUserWithAuditLog:
         audit_log = None
         identities = None
         creation_type = None
+        invitation_pending = None
 
         for key in o:
             if key == "displayName":
@@ -914,6 +919,13 @@ class AdUserWithAuditLog:
                     creation_type = creation_type_var
                 else:
                     creation_type = None
+            elif key == "invitationPending":
+                if o[key] is not None:
+                    invitation_pending_var = o[key]
+                    assert type(invitation_pending_var) is bool
+                    invitation_pending = invitation_pending_var
+                else:
+                    invitation_pending = None
 
         assert display_name is not None
         assert id_ is not None
@@ -921,7 +933,7 @@ class AdUserWithAuditLog:
         assert created_date_time is not None
         assert account_enabled is not None
 
-        return cls(display_name, id_, user_principal_name, other_mails, department, org_id, created_date_time, groups, account_enabled, audit_log, identities, creation_type)
+        return cls(display_name, id_, user_principal_name, other_mails, department, org_id, created_date_time, groups, account_enabled, audit_log, identities, creation_type, invitation_pending)
 
     @classmethod
     def make_default(cls) -> Self:
@@ -937,8 +949,9 @@ class AdUserWithAuditLog:
         auditLog = None
         identities = None
         creationType = None
+        invitationPending = None
 
-        return cls(displayName, id, userPrincipalName, otherMails, department, orgId, createdDateTime, groups, accountEnabled, auditLog, identities, creationType)
+        return cls(displayName, id, userPrincipalName, otherMails, department, orgId, createdDateTime, groups, accountEnabled, auditLog, identities, creationType, invitationPending)
 
 @dataclass
 class GroupNamespace:
@@ -1293,40 +1306,53 @@ class CreateUserRequest:
 @dataclass
 class CreateUser:
     user: "AdUser"
-    password: "str"
+    warnings: "Optional[List[str]]" = None
 
     def to_dict(self) -> Dict[str, Any]:
         o = dict()
         o["user"] = self.user.to_dict()
-        o["password"] = self.password
+        o["warnings"] = None
+        if self.warnings is not None:
+            warnings_list = []
+            for item in self.warnings:
+                warnings_var = item
+                warnings_list.append(warnings_var)
+            o["warnings"] = warnings_list
         return o
 
     @classmethod
     def from_dict(cls, o: Dict[str, Any]) -> Self:
         user = None
-        password = None
+        warnings = None
 
         for key in o:
             if key == "user":
                 user_var = o[key]
                 assert type(user_var) is dict
                 user = AdUser.from_dict(user_var)
-            elif key == "password":
-                password_var = o[key]
-                assert type(password_var) is str
-                password = password_var
+            elif key == "warnings":
+                if o[key] is not None:
+                    warnings_var = o[key]
+                    assert type(warnings_var) is list
+                    warnings = []
+                    for item in warnings_var:
+                        warnings_item_var = item
+                        assert type(warnings_item_var) is str
+                        warnings_item = warnings_item_var
+                        warnings.append(warnings_item)
+                else:
+                    warnings = None
 
         assert user is not None
-        assert password is not None
 
-        return cls(user, password)
+        return cls(user, warnings)
 
     @classmethod
     def make_default(cls) -> Self:
         user = AdUser.make_default()
-        password = ""
+        warnings = None
 
-        return cls(user, password)
+        return cls(user, warnings)
 
 @dataclass
 class UpdateCurrentUser:
@@ -1389,6 +1415,7 @@ class UpdateUser:
     other_mails: "Optional[List[str]]" = None
     org_id: "Optional[str]" = None
     department: "Optional[str]" = None
+    account_enabled: "Optional[bool]" = None
 
     def to_dict(self) -> Dict[str, Any]:
         o = dict()
@@ -1408,6 +1435,9 @@ class UpdateUser:
         o["department"] = None
         if self.department is not None:
             o["department"] = self.department
+        o["accountEnabled"] = None
+        if self.account_enabled is not None:
+            o["accountEnabled"] = self.account_enabled
         return o
 
     @classmethod
@@ -1416,6 +1446,7 @@ class UpdateUser:
         other_mails = None
         org_id = None
         department = None
+        account_enabled = None
 
         for key in o:
             if key == "displayName":
@@ -1451,9 +1482,16 @@ class UpdateUser:
                     department = department_var
                 else:
                     department = None
+            elif key == "accountEnabled":
+                if o[key] is not None:
+                    account_enabled_var = o[key]
+                    assert type(account_enabled_var) is bool
+                    account_enabled = account_enabled_var
+                else:
+                    account_enabled = None
 
 
-        return cls(display_name, other_mails, org_id, department)
+        return cls(display_name, other_mails, org_id, department, account_enabled)
 
     @classmethod
     def make_default(cls) -> Self:
@@ -1461,8 +1499,9 @@ class UpdateUser:
         otherMails = None
         orgId = None
         department = None
+        accountEnabled = None
 
-        return cls(displayName, otherMails, orgId, department)
+        return cls(displayName, otherMails, orgId, department, accountEnabled)
 
 @dataclass
 class CreateGroup:
@@ -2141,14 +2180,14 @@ def create_user(
     ctx: RequestContext,
     create_user_request: CreateUserRequest,
 ) -> CreateUser:
-    """Creates a new user in the directory.
+    """Creates a user and emails a link to set a password.
 
     Arguments:
     ctx: RequestContext -- A request context object
-    create_user_request: CreateUserRequest -- The details which which to create the new user with
+    create_user_request: CreateUserRequest -- The details of the new user.
 
     Returns:
-    The details of the user along with their temporary, one-time-use password.
+    The new user and any warnings about steps after account creation.
     """
 
     path = "/v1/api/ulv2/directory/v1/user/"
@@ -2249,6 +2288,26 @@ def delete_user(
     params = dict()
     headers = dict()
     ctx.delete(path, params=params, headers=headers)
+    return
+
+def send_invitation(
+    ctx: RequestContext,
+    id_: "B2cId",
+) -> None:
+    """Resends an open invitation. Returns 409 if the account is disabled or the invitation is closed.
+
+    Arguments:
+    ctx: RequestContext -- A request context object
+    id_: "B2cId" -- The ID of the user to invite
+    """
+
+    path = "/v1/api/ulv2/directory/v1/user/:id/invitation"
+    path = path.replace(":id", str(id_), 1)
+
+    params = dict()
+    headers = dict()
+    body = None
+    ctx.post(path, body=body, mimetype="text/plain", params=params, headers=headers)
     return
 
 def get_groups(

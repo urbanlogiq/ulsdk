@@ -208,11 +208,11 @@ public final class Directory {
     }
 
     /**
-     * Creates a new user in the directory.
+     * Creates a user and emails a link to set a password.
      *
      * @param ctx A request context object
-     * @param create_user_request The details which which to create the new user with
-     * @return The details of the user along with their temporary, one-time-use password.
+     * @param create_user_request The details of the new user.
+     * @return The new user and any warnings about steps after account creation.
      */
     public static com.urbanlogiq.ulsdk.api.directory.CreateUser createUser(
         com.urbanlogiq.ulsdk.RequestContext ctx,
@@ -326,6 +326,28 @@ public final class Directory {
         java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
 
         ctx.delete(path, params, headers);
+        return;
+    }
+
+    /**
+     * Resends an open invitation. Returns 409 if the account is disabled or the invitation is closed.
+     *
+     * @param ctx A request context object
+     * @param id The ID of the user to invite
+     */
+    public static void sendInvitation(
+        com.urbanlogiq.ulsdk.RequestContext ctx,
+        com.urbanlogiq.ulsdk.types.B2cId id
+    ) throws java.net.URISyntaxException, java.io.IOException, java.lang.InterruptedException {
+        String path = "/v1/api/ulv2/directory/v1/user/:id/invitation";
+        path = path.replace(":id", id.toString());
+
+        java.util.List<com.urbanlogiq.ulsdk.Pair<String, String>> params = new java.util.ArrayList<com.urbanlogiq.ulsdk.Pair<String, String>>();
+        java.util.HashMap<String, String> headers = new java.util.HashMap<String, String>();
+
+        byte[] body = null;
+        body = null;
+        ctx.post(path, body, "text/plain", params, headers);
         return;
     }
 

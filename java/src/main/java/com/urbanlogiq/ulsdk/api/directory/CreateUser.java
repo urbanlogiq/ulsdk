@@ -13,12 +13,12 @@ public final class CreateUser {
         this._user = value;
     }
 
-    String _password;
-    public String getPassword() {
-        return this._password;
+    String[] _warnings;
+    public String[] getWarnings() {
+        return this._warnings;
     }
-    public void setPassword(String value) {
-        this._password = value;
+    public void setWarnings(String[] value) {
+        this._warnings = value;
     }
 
     public java.util.Map<String, Object> toMap() {
@@ -27,9 +27,18 @@ public final class CreateUser {
         userSerialized = this._user.toMap();
         o.put("user", userSerialized);
 
-        Object passwordSerialized = null;
-        passwordSerialized = this._password;
-        o.put("password", passwordSerialized);
+        Object warningsSerialized = null;
+        if (this._warnings != null) {
+            java.util.ArrayList<Object> warningsList = new java.util.ArrayList();
+            for (int i0 = 0; i0 < this._warnings.length; i0++) {
+                String item0 = this._warnings[i0];
+                Object warningsVar = null;
+                warningsVar = item0;
+                warningsList.add(warningsVar);
+            }
+            warningsSerialized = warningsList;
+        }
+        o.put("warnings", warningsSerialized);
 
         return o;
     }
@@ -37,13 +46,25 @@ public final class CreateUser {
     public CreateUser(org.json.JSONObject o) {
         Object userValue = o.get("user");
         this._user = new AdUser((org.json.JSONObject)userValue);
-        Object passwordValue = o.get("password");
-        this._password = (String)passwordValue;
+        Object warningsValue = null;
+        if (o.has("warnings") && !o.isNull("warnings")) {
+            warningsValue = o.get("warnings");
+        }
+        if (warningsValue != null) {
+            org.json.JSONArray warningsValueArray = (org.json.JSONArray)warningsValue;
+            this._warnings = new String[warningsValueArray.length()];
+            for (int i0 = 0; i0 < warningsValueArray.length(); i0++) {
+                Object item0 = warningsValueArray.get(i0);
+                String warningsItem = null;
+                warningsItem = (String)item0;
+                this._warnings[i0] = warningsItem;
+            }
+        }
     }
 
     public CreateUser() {
         this._user = new AdUser();
-        this._password = "";
+        this._warnings = null;
     }
 
     @Override

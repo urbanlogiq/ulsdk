@@ -194,6 +194,7 @@ struct AdUserWithAuditLog {
     std::optional<std::vector<AuditLogEntry>> audit_log_;
     std::optional<std::vector<ObjectIdentity>> identities_;
     std::optional<std::string> creation_type_;
+    std::optional<bool> invitation_pending_;
 
     AdUserWithAuditLog() = default;
     AdUserWithAuditLog(const struct json_value_s *root);
@@ -283,7 +284,7 @@ to_bytes(const CreateUserRequest &o);
 
 struct CreateUser {
     AdUser user_;
-    std::string password_;
+    std::optional<std::vector<std::string>> warnings_;
 
     CreateUser() = default;
     CreateUser(const struct json_value_s *root);
@@ -316,6 +317,7 @@ struct UpdateUser {
     std::optional<std::vector<std::string>> other_mails_;
     std::optional<std::string> org_id_;
     std::optional<std::string> department_;
+    std::optional<bool> account_enabled_;
 
     UpdateUser() = default;
     UpdateUser(const struct json_value_s *root);
@@ -553,9 +555,9 @@ get_namespace(
 );
 
 /**
- * Creates a new user in the directory.
- * @param create_user_request The details which which to create the new user with
- * @return The details of the user along with their temporary, one-time-use password.
+ * Creates a user and emails a link to set a password.
+ * @param create_user_request The details of the new user.
+ * @return The new user and any warnings about steps after account creation.
  */
 Result<CreateUser>
 create_user(
@@ -606,6 +608,16 @@ update_user(
  */
 Result<Void>
 delete_user(
+    ul::RequestContext &ctx,
+    const ::ul::types::B2cId &id
+);
+
+/**
+ * Resends an open invitation. Returns 409 if the account is disabled or the invitation is closed.
+ * @param id The ID of the user to invite
+ */
+Result<Void>
+send_invitation(
     ul::RequestContext &ctx,
     const ::ul::types::B2cId &id
 );

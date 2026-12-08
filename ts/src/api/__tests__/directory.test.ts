@@ -211,6 +211,21 @@ describe('deleteUser', () => {
   });
 });
 
+describe('sendInvitation', () => {
+  it('testSendInvitation', async () => {
+    const ctx = new TestContext();
+    const p0 = new B2cId();
+    try {
+          await directory.sendInvitation(
+        ctx,
+        p0
+      );
+    } catch (_) {
+      // Expected for mock tests with empty/invalid responses
+    }
+  });
+});
+
 describe('getGroups', () => {
   it('testGetGroups', async () => {
     const ctx = new TestContext();

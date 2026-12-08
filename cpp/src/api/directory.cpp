@@ -1383,7 +1383,8 @@ AdUserWithAuditLog::AdUserWithAuditLog(const struct json_value_s *root)
     , account_enabled_(false)
     , audit_log_(std::nullopt)
     , identities_(std::nullopt)
-    , creation_type_(std::nullopt) {
+    , creation_type_(std::nullopt)
+    , invitation_pending_(std::nullopt) {
     if (root->type != json_type_object) {
         throw std::runtime_error("expected json value to be of type object");
     }
@@ -1582,6 +1583,20 @@ AdUserWithAuditLog::AdUserWithAuditLog(const struct json_value_s *root)
                 const struct json_string_s *creation_type__str = static_cast<const struct json_string_s *>(ad_user_with_audit_log_value->payload);
                 creation_type_ = std::string(creation_type__str->string);
             }
+        } else if (std::strcmp(e->name->string, "invitationPending") == 0) {
+            const struct json_value_s *ad_user_with_audit_log_value = e->value;
+
+            if (ad_user_with_audit_log_value->type == json_type_null) {
+                invitation_pending_ = std::nullopt;
+            } else {
+                if (ad_user_with_audit_log_value->type == json_type_true) {
+                    invitation_pending_ = true;
+                } else if (ad_user_with_audit_log_value->type == json_type_false) {
+                    invitation_pending_ = false;
+                } else {
+                    throw std::runtime_error("expected field to be of type bool");
+                }
+            }
         }
 
         e = e->next;
@@ -1624,6 +1639,9 @@ AdUserWithAuditLog::operator==(const AdUserWithAuditLog&rhs) const {
         return false;
     }
     if (this->creation_type_ != rhs.creation_type_) {
+        return false;
+    }
+    if (this->invitation_pending_ != rhs.invitation_pending_) {
         return false;
     }
     return true;
@@ -1737,6 +1755,13 @@ to_bytes(const AdUserWithAuditLog &o) {
         ss << "\"creationType\":";
         const auto &creation_type__value = o.creation_type_.value();
         write_json_string(ss, creation_type__value);
+        ss << ",";
+    }
+
+    if (o.invitation_pending_.has_value()) {
+        ss << "\"invitationPending\":";
+        const auto &invitation_pending__value = o.invitation_pending_.value();
+        ss << (invitation_pending__value ? "true" : "false");
     }
 
     std::string str = ss.str();
@@ -2394,7 +2419,7 @@ to_bytes(const CreateUserRequest &o) {
 
 CreateUser::CreateUser(const struct json_value_s *root)
     : user_(AdUser())
-    , password_(std::string()) {
+    , warnings_(std::nullopt) {
     if (root->type != json_type_object) {
         throw std::runtime_error("expected json value to be of type object");
     }
@@ -2411,15 +2436,33 @@ CreateUser::CreateUser(const struct json_value_s *root)
             }
 
             user_ = AdUser(create_user_value);
-        } else if (std::strcmp(e->name->string, "password") == 0) {
+        } else if (std::strcmp(e->name->string, "warnings") == 0) {
             const struct json_value_s *create_user_value = e->value;
 
-            if (create_user_value->type != json_type_string) {
-                throw std::runtime_error("expected field to be of type string");
-            }
+            if (create_user_value->type == json_type_null) {
+                warnings_ = std::nullopt;
+            } else {
+                if (create_user_value->type != json_type_array) {
+                    throw std::runtime_error("expected field to be of type array");
+                }
 
-            const struct json_string_s *password__str = static_cast<const struct json_string_s *>(create_user_value->payload);
-            password_ = std::string(password__str->string);
+                const struct json_array_s *warnings__array = static_cast<const struct json_array_s *>(create_user_value->payload);
+                const struct json_array_element_s *warnings__element = warnings__array->start;
+                std::vector<std::string> warnings__vec = std::vector<std::string>();
+                while (warnings__element != nullptr) {
+                    const struct json_value_s *create_user_value_1 = warnings__element->value;
+                    std::string warnings__value;
+                    if (create_user_value_1->type != json_type_string) {
+                        throw std::runtime_error("expected field to be of type string");
+                    }
+
+                    const struct json_string_s *warnings__value_str = static_cast<const struct json_string_s *>(create_user_value_1->payload);
+                    warnings__value = std::string(warnings__value_str->string);
+                    warnings__vec.push_back(warnings__value);
+                    warnings__element = warnings__element->next;
+                }
+                warnings_ = warnings__vec;
+            }
         }
 
         e = e->next;
@@ -2431,7 +2474,7 @@ CreateUser::operator==(const CreateUser&rhs) const {
     if (this->user_ != rhs.user_) {
         return false;
     }
-    if (this->password_ != rhs.password_) {
+    if (this->warnings_ != rhs.warnings_) {
         return false;
     }
     return true;
@@ -2447,8 +2490,20 @@ to_bytes(const CreateUser &o) {
     ss << user__str;
     ss << ",";
 
-    ss << "\"password\":";
-    write_json_string(ss, o.password_);
+    if (o.warnings_.has_value()) {
+        ss << "\"warnings\":";
+        const auto &warnings__value = o.warnings_.value();
+        ss << "[";
+        for (const auto &i : warnings__value) {
+            write_json_string(ss, i);
+            ss << ",";
+        }
+        if (!warnings__value.empty()) {
+            ss.seekp(-1, ss.cur);
+        }
+        ss << "]";
+    }
+
     std::string str = ss.str();
     if (str.back() == ',') {
         str.pop_back();
@@ -2562,7 +2617,8 @@ UpdateUser::UpdateUser(const struct json_value_s *root)
     : display_name_(std::nullopt)
     , other_mails_(std::nullopt)
     , org_id_(std::nullopt)
-    , department_(std::nullopt) {
+    , department_(std::nullopt)
+    , account_enabled_(std::nullopt) {
     if (root->type != json_type_object) {
         throw std::runtime_error("expected json value to be of type object");
     }
@@ -2637,6 +2693,20 @@ UpdateUser::UpdateUser(const struct json_value_s *root)
                 const struct json_string_s *department__str = static_cast<const struct json_string_s *>(update_user_value->payload);
                 department_ = std::string(department__str->string);
             }
+        } else if (std::strcmp(e->name->string, "accountEnabled") == 0) {
+            const struct json_value_s *update_user_value = e->value;
+
+            if (update_user_value->type == json_type_null) {
+                account_enabled_ = std::nullopt;
+            } else {
+                if (update_user_value->type == json_type_true) {
+                    account_enabled_ = true;
+                } else if (update_user_value->type == json_type_false) {
+                    account_enabled_ = false;
+                } else {
+                    throw std::runtime_error("expected field to be of type bool");
+                }
+            }
         }
 
         e = e->next;
@@ -2655,6 +2725,9 @@ UpdateUser::operator==(const UpdateUser&rhs) const {
         return false;
     }
     if (this->department_ != rhs.department_) {
+        return false;
+    }
+    if (this->account_enabled_ != rhs.account_enabled_) {
         return false;
     }
     return true;
@@ -2697,6 +2770,13 @@ to_bytes(const UpdateUser &o) {
         ss << "\"department\":";
         const auto &department__value = o.department_.value();
         write_json_string(ss, department__value);
+        ss << ",";
+    }
+
+    if (o.account_enabled_.has_value()) {
+        ss << "\"accountEnabled\":";
+        const auto &account_enabled__value = o.account_enabled_.value();
+        ss << (account_enabled__value ? "true" : "false");
     }
 
     std::string str = ss.str();
@@ -3918,6 +3998,27 @@ delete_user(
 
     std::map<std::string, std::string> headers;
     const auto res = ctx.del(path, params, headers);
+    if (std::holds_alternative<Error>(res)) {
+        const auto error = std::get<Error>(res);
+        return Result<Void>(error);
+    }
+    return Result<Void>();
+}
+
+Result<Void>
+send_invitation(
+    ul::RequestContext &ctx,
+    const ::ul::types::B2cId &id
+) {
+    std::string path = "/v1/api/ulv2/directory/v1/user/:id/invitation";
+    const size_t id_idx = path.find(":id");
+    path.replace(id_idx, 3, id.to_string());
+
+    std::map<std::string, std::string> params;
+
+    std::map<std::string, std::string> headers;
+    const std::vector<uint8_t> body;
+    const Result<std::vector<uint8_t>> res = ctx.post(path, body, "text/plain", params, headers);
     if (std::holds_alternative<Error>(res)) {
         const auto error = std::get<Error>(res);
         return Result<Void>(error);

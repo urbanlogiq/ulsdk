@@ -99,6 +99,7 @@ type AdUserWithAuditLog struct {
 	AuditLog *[]AuditLogEntry `json:"auditLog,omitempty"`
 	Identities *[]ObjectIdentity `json:"identities,omitempty"`
 	CreationType *string `json:"creationType,omitempty"`
+	InvitationPending *bool `json:"invitationPending,omitempty"`
 }
 
 type GroupNamespace struct {
@@ -138,7 +139,7 @@ type CreateUserRequest struct {
 
 type CreateUserPayload struct {
 	User AdUser `json:"user"`
-	Password string `json:"password"`
+	Warnings *[]string `json:"warnings,omitempty"`
 }
 
 type UpdateCurrentUserPayload struct {
@@ -151,6 +152,7 @@ type UpdateUserPayload struct {
 	OtherMails *[]string `json:"otherMails,omitempty"`
 	OrgId *string `json:"orgId,omitempty"`
 	Department *string `json:"department,omitempty"`
+	AccountEnabled *bool `json:"accountEnabled,omitempty"`
 }
 
 type CreateGroupPayload struct {
@@ -383,7 +385,7 @@ func GetNamespace(ctx api.RequestContext, alias string) (*Namespace, error) {
 }
 
 // CreateUser -
-// Creates a new user in the directory.
+// Creates a user and emails a link to set a password.
 func CreateUser(ctx api.RequestContext, createUserRequest *CreateUserRequest) (*CreateUserPayload, error) {
 	path := "/v1/api/ulv2/directory/v1/user/"
 
@@ -481,6 +483,21 @@ func DeleteUser(ctx api.RequestContext, idParam id.B2cid) error {
 	headers := map[string]string{}
 
 	_, err := ctx.Delete(path, params, headers)
+	return err
+}
+
+// SendInvitation -
+// Resends an open invitation. Returns 409 if the account is disabled or the invitation is closed.
+func SendInvitation(ctx api.RequestContext, idParam id.B2cid) error {
+	path := "/v1/api/ulv2/directory/v1/user/:id/invitation"
+	path = strings.Replace(path, ":id", fmt.Sprintf("%v", idParam), 1)
+
+	params := [][2]string{}
+
+	headers := map[string]string{}
+
+	res, err := ctx.Post(path, nil, "", params, headers)
+	_ = res
 	return err
 }
 

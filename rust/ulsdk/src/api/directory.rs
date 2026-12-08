@@ -143,6 +143,8 @@ pub struct AdUserWithAuditLog {
     identities: Option<Vec<ObjectIdentity>>,
     #[serde(rename = "creationType")]
     creation_type: Option<String>,
+    #[serde(rename = "invitationPending")]
+    invitation_pending: Option<bool>,
 }
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -198,7 +200,7 @@ pub struct CreateUserRequest {
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct CreateUser {
     user: AdUser,
-    password: String,
+    warnings: Option<Vec<String>>,
 }
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -218,6 +220,8 @@ pub struct UpdateUser {
     #[serde(rename = "orgId")]
     org_id: Option<String>,
     department: Option<String>,
+    #[serde(rename = "accountEnabled")]
+    account_enabled: Option<bool>,
 }
 
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -430,15 +434,15 @@ pub async fn get_namespace(ctx: &dyn RequestContext, alias: &str) -> Result<Name
     serde_json::from_slice(&res).map_err(Error::from)
 }
 
-/// Creates a new user in the directory.
+/// Creates a user and emails a link to set a password.
 ///
 /// # Arguments
 ///
 /// * `ctx` - A request context object
-/// * `create_user_request` - The details which which to create the new user with
+/// * `create_user_request` - The details of the new user.
 ///
 /// Returns
-/// * The details of the user along with their temporary, one-time-use password.
+/// * The new user and any warnings about steps after account creation.
 pub async fn create_user(
     ctx: &dyn RequestContext,
     create_user_request: CreateUserRequest,
@@ -536,6 +540,22 @@ pub async fn delete_user(
 ) -> Result<(), Error> {
     let path = "/v1/api/ulv2/directory/v1/user/:id".replace(":id", &id.to_string());
     ctx.delete(&path, None, None).await?;
+    Ok(())
+}
+
+/// Resends an open invitation. Returns 409 if the account is disabled or the invitation is closed.
+///
+/// # Arguments
+///
+/// * `ctx` - A request context object
+/// * `id` - The ID of the user to invite
+pub async fn send_invitation(
+    ctx: &dyn RequestContext,
+    id: crate::types::id::B2cId,
+) -> Result<(), Error> {
+    let path = "/v1/api/ulv2/directory/v1/user/:id/invitation".replace(":id", &id.to_string());
+    let body = Bytes::new();
+    ctx.post(&path, body, "text/plain", None, None).await?;
     Ok(())
 }
 
@@ -1256,6 +1276,38 @@ mod tests {
         for i in 0..5 {
             let p0 = crate::types::B2cId::from_str("00000000-0000-0000-0000-000000000000").unwrap();
             let result = delete_user(&ctx, p0).await;
+            if let Err(e) = result {
+                if i < 4 {
+                    tokio::time::sleep(tokio::time::Duration::from_secs(i + 1));
+                    continue;
+                } else {
+                    panic!("{:?}", e)
+                }
+            } else {
+                break;
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn test_send_invitation() {
+        let user = std::env::var("CA_USER").expect("user not present, cannot run tests");
+        let access_key =
+            std::env::var("CA_ACCESS_KEY").expect("access key not present, cannot run tests");
+        let secret_key =
+            std::env::var("CA_SECRET_KEY").expect("secret key not present, cannot run tests");
+        let key = SigningKey::try_new(
+            Uuid::from_str(&user).unwrap(),
+            Region::CA,
+            access_key.as_str(),
+            secret_key.as_str(),
+        )
+        .unwrap();
+        let mut ctx = TestContext::new(ApiKeyContext::new(key, Environment::Stage));
+
+        for i in 0..5 {
+            let p0 = crate::types::B2cId::from_str("00000000-0000-0000-0000-000000000000").unwrap();
+            let result = send_invitation(&ctx, p0).await;
             if let Err(e) = result {
                 if i < 4 {
                     tokio::time::sleep(tokio::time::Duration::from_secs(i + 1));

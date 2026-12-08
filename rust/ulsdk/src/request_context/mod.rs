@@ -127,7 +127,8 @@ pub struct Bootstrap {
     pub groups: Vec<AdGroup>,
 }
 
-fn get_endpoint(region: Region, environment: Environment, api: &str) -> String {
+/// Returns the address of `api` in `region` and `environment`.
+pub fn get_endpoint(region: Region, environment: Environment, api: &str) -> String {
     let base = match (region, environment) {
         (Region::CA, Environment::Prod) => "https://home.urbanlogiq.ca",
         (Region::CA, Environment::Stage) => "https://stage.urbanlogiq.ca",

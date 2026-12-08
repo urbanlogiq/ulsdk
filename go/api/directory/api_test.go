@@ -427,6 +427,32 @@ func TestDeleteUser(t *testing.T) {
 	}
 }
 
+func TestSendInvitation(t *testing.T) {
+	ctx := ulsdk.NewTestContextFromEnv()
+	if ctx == nil {
+		t.Skip("credentials not set, skipping API test")
+	}
+
+	p0 := id.B2cid{}
+
+	success := false
+	for i := 0; i < 5; i++ {
+		err := SendInvitation(
+			ctx,
+			p0,
+		)
+		if err != nil {
+			time.Sleep(time.Duration(i+1) * time.Second)
+			continue
+		}
+		success = true
+		break
+	}
+	if !success {
+		t.Fatal("test was unable to complete with retries")
+	}
+}
+
 func TestGetGroups(t *testing.T) {
 	ctx := ulsdk.NewTestContextFromEnv()
 	if ctx == nil {

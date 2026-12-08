@@ -361,6 +361,18 @@ test_delete_user(ul::RequestContext &rctx) {
 ApiTest test_delete_user_obj(test_delete_user, "directory::delete_user", &idempotent_api_test_root);
 
 ul::Result<ul::Void>
+test_send_invitation(ul::RequestContext &rctx) {
+    TestContext ctx(rctx);
+    const ::ul::types::B2cId p0 = ::ul::types::B2cId("00000000-0000-0000-0000-000000000000");
+    return ul::api::directory::send_invitation(
+        ctx,
+        p0
+    );
+}
+
+ApiTest test_send_invitation_obj(test_send_invitation, "directory::send_invitation", &idempotent_api_test_root);
+
+ul::Result<ul::Void>
 test_get_groups(ul::RequestContext &rctx) {
     TestContext ctx(rctx);
     std::vector<::ul::api::directory::AdGroup> expected;
