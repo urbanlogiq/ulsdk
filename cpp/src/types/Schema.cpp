@@ -1181,6 +1181,11 @@ LargeListView::operator==(const LargeListView &rhs) const {
     return true;
 }
 
+::Buffer
+to_fbs(const Buffer &o) {
+    return ::Buffer(o.offset_, o.length_);
+}
+
 Buffer::Buffer()
     : length_(0)
     , offset_(0) {

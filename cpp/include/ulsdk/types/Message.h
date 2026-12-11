@@ -161,6 +161,9 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const RecordBatch &);
 ::flatbuffers::Offset<::DictionaryBatch>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const DictionaryBatch &);
 
+::FieldNode
+to_fbs(const FieldNode &);
+
 ::flatbuffers::Offset<::Message>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Message &);
 

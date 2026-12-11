@@ -39,9 +39,21 @@ TypeTest test_message_obj(test_message, "Message");
 bool
 test_record_batch() {
     ::ul::types::RecordBatch t;
+    std::vector<::ul::types::Buffer> buffers_values(2);
+    buffers_values[0].offset_ = 1;
+    buffers_values[0].length_ = 2;
+    buffers_values[1].offset_ = 3;
+    buffers_values[1].length_ = 4;
+    t.buffers_ = buffers_values;
+    std::vector<::ul::types::FieldNode> nodes_values(2);
+    nodes_values[0].length_ = 5;
+    nodes_values[0].null_count_ = 6;
+    nodes_values[1].length_ = 7;
+    nodes_values[1].null_count_ = 8;
+    t.nodes_ = nodes_values;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::RecordBatch deserialized = ::ul::types::RecordBatch(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_record_batch_obj(test_record_batch, "RecordBatch");

@@ -1847,12 +1847,12 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const FloatAggregate &o)
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<const ::FloatBucket *>>> histo_offset = std::nullopt;
     if (o.histo_.has_value()) {
         const auto &histo__var = o.histo_.value();
-        std::vector<const ::FloatBucket *> histo_offsets = std::vector<const ::FloatBucket *>();
-        histo_offsets.reserve(histo__var.size());
-        for (size_t i = 0; i < histo__var.size(); ++i) {
-            histo_offsets.push_back(reinterpret_cast<const ::FloatBucket *>(histo__var.data() + i));
+        std::vector<::FloatBucket> histo_structs = std::vector<::FloatBucket>();
+        histo_structs.reserve(histo__var.size());
+        for (const auto &i: histo__var) {
+            histo_structs.push_back(to_fbs(i));
         }
-        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::FloatBucket *>> histo_offset_val = builder.CreateVector(histo_offsets);
+        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::FloatBucket *>> histo_offset_val = builder.CreateVectorOfStructs(histo_structs);
         histo_offset = std::make_optional(histo_offset_val);
     }
 
@@ -1944,6 +1944,11 @@ FloatAggregate::operator==(const FloatAggregate &rhs) const {
         return false;
     }
     return true;
+}
+
+::FloatBucket
+to_fbs(const FloatBucket &o) {
+    return ::FloatBucket(o.count_, o.max_);
 }
 
 FloatBucket::FloatBucket()
@@ -2164,12 +2169,12 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const IntAggregate &o) {
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<const ::UIntBucket *>>> histo_offset = std::nullopt;
     if (o.histo_.has_value()) {
         const auto &histo__var = o.histo_.value();
-        std::vector<const ::UIntBucket *> histo_offsets = std::vector<const ::UIntBucket *>();
-        histo_offsets.reserve(histo__var.size());
-        for (size_t i = 0; i < histo__var.size(); ++i) {
-            histo_offsets.push_back(reinterpret_cast<const ::UIntBucket *>(histo__var.data() + i));
+        std::vector<::UIntBucket> histo_structs = std::vector<::UIntBucket>();
+        histo_structs.reserve(histo__var.size());
+        for (const auto &i: histo__var) {
+            histo_structs.push_back(to_fbs(i));
         }
-        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::UIntBucket *>> histo_offset_val = builder.CreateVector(histo_offsets);
+        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::UIntBucket *>> histo_offset_val = builder.CreateVectorOfStructs(histo_structs);
         histo_offset = std::make_optional(histo_offset_val);
     }
 
@@ -2261,6 +2266,11 @@ IntAggregate::operator==(const IntAggregate &rhs) const {
         return false;
     }
     return true;
+}
+
+::IntBucket
+to_fbs(const IntBucket &o) {
+    return ::IntBucket(o.count_, o.max_);
 }
 
 IntBucket::IntBucket()
@@ -3071,12 +3081,12 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const UIntAggregate &o) 
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<const ::UIntBucket *>>> histo_offset = std::nullopt;
     if (o.histo_.has_value()) {
         const auto &histo__var = o.histo_.value();
-        std::vector<const ::UIntBucket *> histo_offsets = std::vector<const ::UIntBucket *>();
-        histo_offsets.reserve(histo__var.size());
-        for (size_t i = 0; i < histo__var.size(); ++i) {
-            histo_offsets.push_back(reinterpret_cast<const ::UIntBucket *>(histo__var.data() + i));
+        std::vector<::UIntBucket> histo_structs = std::vector<::UIntBucket>();
+        histo_structs.reserve(histo__var.size());
+        for (const auto &i: histo__var) {
+            histo_structs.push_back(to_fbs(i));
         }
-        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::UIntBucket *>> histo_offset_val = builder.CreateVector(histo_offsets);
+        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::UIntBucket *>> histo_offset_val = builder.CreateVectorOfStructs(histo_structs);
         histo_offset = std::make_optional(histo_offset_val);
     }
 
@@ -3168,6 +3178,11 @@ UIntAggregate::operator==(const UIntAggregate &rhs) const {
         return false;
     }
     return true;
+}
+
+::UIntBucket
+to_fbs(const UIntBucket &o) {
+    return ::UIntBucket(o.count_, o.max_);
 }
 
 UIntBucket::UIntBucket()

@@ -491,6 +491,12 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const VBytes &);
 ::flatbuffers::Offset<::VArray>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const VArray &);
 
+::Point2D
+to_fbs(const Point2D &);
+
+::Tri2D
+to_fbs(const Tri2D &);
+
 ::flatbuffers::Offset<::VTri2D>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const VTri2D &);
 

@@ -9,6 +9,11 @@
 namespace ul {
 namespace types {
 
+::Block
+to_fbs(const Block &o) {
+    return ::Block(o.offset_, o.metaDataLength_, o.bodyLength_);
+}
+
 Block::Block()
     : bodyLength_(0)
     , metaDataLength_(0)
@@ -58,23 +63,23 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Footer &o) {
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<const ::Block *>>> dictionaries_offset = std::nullopt;
     if (o.dictionaries_.has_value()) {
         const auto &dictionaries__var = o.dictionaries_.value();
-        std::vector<const ::Block *> dictionaries_offsets = std::vector<const ::Block *>();
-        dictionaries_offsets.reserve(dictionaries__var.size());
-        for (size_t i = 0; i < dictionaries__var.size(); ++i) {
-            dictionaries_offsets.push_back(reinterpret_cast<const ::Block *>(dictionaries__var.data() + i));
+        std::vector<::Block> dictionaries_structs = std::vector<::Block>();
+        dictionaries_structs.reserve(dictionaries__var.size());
+        for (const auto &i: dictionaries__var) {
+            dictionaries_structs.push_back(to_fbs(i));
         }
-        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Block *>> dictionaries_offset_val = builder.CreateVector(dictionaries_offsets);
+        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Block *>> dictionaries_offset_val = builder.CreateVectorOfStructs(dictionaries_structs);
         dictionaries_offset = std::make_optional(dictionaries_offset_val);
     }
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<const ::Block *>>> recordBatches_offset = std::nullopt;
     if (o.recordBatches_.has_value()) {
         const auto &recordBatches__var = o.recordBatches_.value();
-        std::vector<const ::Block *> recordBatches_offsets = std::vector<const ::Block *>();
-        recordBatches_offsets.reserve(recordBatches__var.size());
-        for (size_t i = 0; i < recordBatches__var.size(); ++i) {
-            recordBatches_offsets.push_back(reinterpret_cast<const ::Block *>(recordBatches__var.data() + i));
+        std::vector<::Block> recordBatches_structs = std::vector<::Block>();
+        recordBatches_structs.reserve(recordBatches__var.size());
+        for (const auto &i: recordBatches__var) {
+            recordBatches_structs.push_back(to_fbs(i));
         }
-        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Block *>> recordBatches_offset_val = builder.CreateVector(recordBatches_offsets);
+        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Block *>> recordBatches_offset_val = builder.CreateVectorOfStructs(recordBatches_structs);
         recordBatches_offset = std::make_optional(recordBatches_offset_val);
     }
     std::optional<::flatbuffers::Offset<::Schema>> schema_offset = std::nullopt;

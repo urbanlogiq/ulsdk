@@ -9,9 +9,25 @@
 bool
 test_footer() {
     ::ul::types::Footer t;
+    std::vector<::ul::types::Block> dictionaries_values(2);
+    dictionaries_values[0].offset_ = 1;
+    dictionaries_values[0].metaDataLength_ = 2;
+    dictionaries_values[0].bodyLength_ = 3;
+    dictionaries_values[1].offset_ = 4;
+    dictionaries_values[1].metaDataLength_ = 5;
+    dictionaries_values[1].bodyLength_ = 6;
+    t.dictionaries_ = dictionaries_values;
+    std::vector<::ul::types::Block> recordBatches_values(2);
+    recordBatches_values[0].offset_ = 7;
+    recordBatches_values[0].metaDataLength_ = 8;
+    recordBatches_values[0].bodyLength_ = 9;
+    recordBatches_values[1].offset_ = 10;
+    recordBatches_values[1].metaDataLength_ = 11;
+    recordBatches_values[1].bodyLength_ = 12;
+    t.recordBatches_ = recordBatches_values;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Footer deserialized = ::ul::types::Footer(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_footer_obj(test_footer, "Footer");

@@ -920,6 +920,11 @@ VArray::operator==(const VArray &rhs) const {
     return true;
 }
 
+::Point2D
+to_fbs(const Point2D &o) {
+    return ::Point2D(o.x_, o.y_);
+}
+
 Point2D::Point2D()
     : x_(0)
     , y_(0) {
@@ -945,6 +950,11 @@ Point2D::operator==(const Point2D &rhs) const {
         return false;
     }
     return true;
+}
+
+::Tri2D
+to_fbs(const Tri2D &o) {
+    return ::Tri2D(o.p0_.has_value() ? to_fbs(o.p0_.value()) : ::Point2D(), o.p1_.has_value() ? to_fbs(o.p1_.value()) : ::Point2D(), o.p2_.has_value() ? to_fbs(o.p2_.value()) : ::Point2D());
 }
 
 Tri2D::Tri2D()
@@ -987,7 +997,8 @@ Tri2D::operator==(const Tri2D &rhs) const {
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const VTri2D &o) {
 
     ::VTri2DBuilder instance_builder = ::VTri2DBuilder(builder);
-    instance_builder.add_v(reinterpret_cast<const ::Tri2D *>(&o.v_));
+    const ::Tri2D v_fbs = to_fbs(o.v_);
+    instance_builder.add_v(&v_fbs);
     return instance_builder.Finish();
 }
 

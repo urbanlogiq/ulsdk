@@ -907,6 +907,9 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Documents &);
 ::flatbuffers::Offset<::FloatAggregate>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const FloatAggregate &);
 
+::FloatBucket
+to_fbs(const FloatBucket &);
+
 ::flatbuffers::Offset<::ForeignKey>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ForeignKey &);
 
@@ -918,6 +921,9 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const HierarchicalRelati
 
 ::flatbuffers::Offset<::IntAggregate>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const IntAggregate &);
+
+::IntBucket
+to_fbs(const IntBucket &);
 
 ::flatbuffers::Offset<::IntegerDisplayString>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const IntegerDisplayString &);
@@ -942,6 +948,9 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TimeInterval &);
 
 ::flatbuffers::Offset<::UIntAggregate>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const UIntAggregate &);
+
+::UIntBucket
+to_fbs(const UIntBucket &);
 
 ::flatbuffers::Offset<::UlField>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const UlField &);

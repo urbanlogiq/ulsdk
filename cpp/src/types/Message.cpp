@@ -105,12 +105,12 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const RecordBatch &o) {
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<const ::Buffer *>>> buffers_offset = std::nullopt;
     if (o.buffers_.has_value()) {
         const auto &buffers__var = o.buffers_.value();
-        std::vector<const ::Buffer *> buffers_offsets = std::vector<const ::Buffer *>();
-        buffers_offsets.reserve(buffers__var.size());
-        for (size_t i = 0; i < buffers__var.size(); ++i) {
-            buffers_offsets.push_back(reinterpret_cast<const ::Buffer *>(buffers__var.data() + i));
+        std::vector<::Buffer> buffers_structs = std::vector<::Buffer>();
+        buffers_structs.reserve(buffers__var.size());
+        for (const auto &i: buffers__var) {
+            buffers_structs.push_back(to_fbs(i));
         }
-        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Buffer *>> buffers_offset_val = builder.CreateVector(buffers_offsets);
+        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Buffer *>> buffers_offset_val = builder.CreateVectorOfStructs(buffers_structs);
         buffers_offset = std::make_optional(buffers_offset_val);
     }
     std::optional<::flatbuffers::Offset<::BodyCompression>> compression_offset = std::nullopt;
@@ -121,12 +121,12 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const RecordBatch &o) {
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<const ::FieldNode *>>> nodes_offset = std::nullopt;
     if (o.nodes_.has_value()) {
         const auto &nodes__var = o.nodes_.value();
-        std::vector<const ::FieldNode *> nodes_offsets = std::vector<const ::FieldNode *>();
-        nodes_offsets.reserve(nodes__var.size());
-        for (size_t i = 0; i < nodes__var.size(); ++i) {
-            nodes_offsets.push_back(reinterpret_cast<const ::FieldNode *>(nodes__var.data() + i));
+        std::vector<::FieldNode> nodes_structs = std::vector<::FieldNode>();
+        nodes_structs.reserve(nodes__var.size());
+        for (const auto &i: nodes__var) {
+            nodes_structs.push_back(to_fbs(i));
         }
-        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::FieldNode *>> nodes_offset_val = builder.CreateVector(nodes_offsets);
+        const ::flatbuffers::Offset<::flatbuffers::Vector<const ::FieldNode *>> nodes_offset_val = builder.CreateVectorOfStructs(nodes_structs);
         nodes_offset = std::make_optional(nodes_offset_val);
     }
     std::optional<decltype(builder.CreateVector(o.variadicBufferCounts_.value()))> variadicBufferCounts_offset = std::nullopt;
@@ -294,6 +294,11 @@ DictionaryBatch::operator==(const DictionaryBatch &rhs) const {
         return false;
     }
     return true;
+}
+
+::FieldNode
+to_fbs(const FieldNode &o) {
+    return ::FieldNode(o.length_, o.null_count_);
 }
 
 FieldNode::FieldNode()

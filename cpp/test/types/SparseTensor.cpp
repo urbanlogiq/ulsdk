@@ -9,9 +9,13 @@
 bool
 test_sparse_matrix_index_csx() {
     ::ul::types::SparseMatrixIndexCSX t;
+    t.indicesBuffer_.offset_ = 1;
+    t.indicesBuffer_.length_ = 2;
+    t.indptrBuffer_.offset_ = 3;
+    t.indptrBuffer_.length_ = 4;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::SparseMatrixIndexCSX deserialized = ::ul::types::SparseMatrixIndexCSX(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_sparse_matrix_index_csx_obj(test_sparse_matrix_index_csx, "SparseMatrixIndexCSX");
@@ -19,6 +23,8 @@ TypeTest test_sparse_matrix_index_csx_obj(test_sparse_matrix_index_csx, "SparseM
 bool
 test_sparse_tensor() {
     ::ul::types::SparseTensor t;
+    t.data_.offset_ = 1;
+    t.data_.length_ = 2;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::SparseTensor deserialized = ::ul::types::SparseTensor(bytes);
     return t == deserialized;
@@ -29,9 +35,11 @@ TypeTest test_sparse_tensor_obj(test_sparse_tensor, "SparseTensor");
 bool
 test_sparse_tensor_index_coo() {
     ::ul::types::SparseTensorIndexCOO t;
+    t.indicesBuffer_.offset_ = 1;
+    t.indicesBuffer_.length_ = 2;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::SparseTensorIndexCOO deserialized = ::ul::types::SparseTensorIndexCOO(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_sparse_tensor_index_coo_obj(test_sparse_tensor_index_coo, "SparseTensorIndexCOO");
@@ -39,9 +47,21 @@ TypeTest test_sparse_tensor_index_coo_obj(test_sparse_tensor_index_coo, "SparseT
 bool
 test_sparse_tensor_index_csf() {
     ::ul::types::SparseTensorIndexCSF t;
+    std::vector<::ul::types::Buffer> indicesBuffers_values(2);
+    indicesBuffers_values[0].offset_ = 1;
+    indicesBuffers_values[0].length_ = 2;
+    indicesBuffers_values[1].offset_ = 3;
+    indicesBuffers_values[1].length_ = 4;
+    t.indicesBuffers_ = indicesBuffers_values;
+    std::vector<::ul::types::Buffer> indptrBuffers_values(2);
+    indptrBuffers_values[0].offset_ = 5;
+    indptrBuffers_values[0].length_ = 6;
+    indptrBuffers_values[1].offset_ = 7;
+    indptrBuffers_values[1].length_ = 8;
+    t.indptrBuffers_ = indptrBuffers_values;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::SparseTensorIndexCSF deserialized = ::ul::types::SparseTensorIndexCSF(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_sparse_tensor_index_csf_obj(test_sparse_tensor_index_csf, "SparseTensorIndexCSF");

@@ -157,9 +157,15 @@ TypeTest test_documents_obj(test_documents, "Documents");
 bool
 test_float_aggregate() {
     ::ul::types::FloatAggregate t;
+    std::vector<::ul::types::FloatBucket> histo_values(2);
+    histo_values[0].count_ = 1;
+    histo_values[0].max_ = 2.5;
+    histo_values[1].count_ = 3;
+    histo_values[1].max_ = 4.5;
+    t.histo_ = histo_values;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::FloatAggregate deserialized = ::ul::types::FloatAggregate(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_float_aggregate_obj(test_float_aggregate, "FloatAggregate");
@@ -219,9 +225,15 @@ TypeTest test_hierarchy_relationship_data_obj(test_hierarchy_relationship_data, 
 bool
 test_int_aggregate() {
     ::ul::types::IntAggregate t;
+    std::vector<::ul::types::UIntBucket> histo_values(2);
+    histo_values[0].count_ = 1;
+    histo_values[0].max_ = 2;
+    histo_values[1].count_ = 3;
+    histo_values[1].max_ = 4;
+    t.histo_ = histo_values;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::IntAggregate deserialized = ::ul::types::IntAggregate(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_int_aggregate_obj(test_int_aggregate, "IntAggregate");
@@ -396,9 +408,15 @@ TypeTest test_time_interval_obj(test_time_interval, "TimeInterval");
 bool
 test_u_int_aggregate() {
     ::ul::types::UIntAggregate t;
+    std::vector<::ul::types::UIntBucket> histo_values(2);
+    histo_values[0].count_ = 1;
+    histo_values[0].max_ = 2;
+    histo_values[1].count_ = 3;
+    histo_values[1].max_ = 4;
+    t.histo_ = histo_values;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::UIntAggregate deserialized = ::ul::types::UIntAggregate(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_u_int_aggregate_obj(test_u_int_aggregate, "UIntAggregate");

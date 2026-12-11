@@ -55,6 +55,9 @@ struct Footer {
     }
 };
 
+::Block
+to_fbs(const Block &);
+
 ::flatbuffers::Offset<::Footer>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Footer &);
 

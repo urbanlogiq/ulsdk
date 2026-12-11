@@ -54,7 +54,8 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const SparseTensorIndexC
     const ::flatbuffers::Offset<::Int> indicesType_offset = serialize_to(builder, o.indicesType_);
 
     ::SparseTensorIndexCOOBuilder instance_builder = ::SparseTensorIndexCOOBuilder(builder);
-    instance_builder.add_indicesBuffer(reinterpret_cast<const ::Buffer *>(&o.indicesBuffer_));
+    const ::Buffer indicesBuffer_fbs = to_fbs(o.indicesBuffer_);
+    instance_builder.add_indicesBuffer(&indicesBuffer_fbs);
     if (indicesStrides_offset.has_value()) {
         instance_builder.add_indicesStrides(indicesStrides_offset.value());
     }
@@ -129,9 +130,11 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const SparseMatrixIndexC
 
     ::SparseMatrixIndexCSXBuilder instance_builder = ::SparseMatrixIndexCSXBuilder(builder);
     instance_builder.add_compressedAxis(o.compressedAxis_);
-    instance_builder.add_indicesBuffer(reinterpret_cast<const ::Buffer *>(&o.indicesBuffer_));
+    const ::Buffer indicesBuffer_fbs = to_fbs(o.indicesBuffer_);
+    instance_builder.add_indicesBuffer(&indicesBuffer_fbs);
     instance_builder.add_indicesType(indicesType_offset);
-    instance_builder.add_indptrBuffer(reinterpret_cast<const ::Buffer *>(&o.indptrBuffer_));
+    const ::Buffer indptrBuffer_fbs = to_fbs(o.indptrBuffer_);
+    instance_builder.add_indptrBuffer(&indptrBuffer_fbs);
     instance_builder.add_indptrType(indptrType_offset);
     return instance_builder.Finish();
 }
@@ -202,19 +205,19 @@ SparseMatrixIndexCSX::operator==(const SparseMatrixIndexCSX &rhs) const {
 ::flatbuffers::Offset<::SparseTensorIndexCSF>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const SparseTensorIndexCSF &o) {
     const decltype(builder.CreateVector(o.axisOrder_)) axisOrder_offset = builder.CreateVector(o.axisOrder_);
-    std::vector<const ::Buffer *> indicesBuffers_offsets = std::vector<const ::Buffer *>();
-    indicesBuffers_offsets.reserve(o.indicesBuffers_.size());
-    for (size_t i = 0; i < o.indicesBuffers_.size(); ++i) {
-        indicesBuffers_offsets.push_back(reinterpret_cast<const ::Buffer *>(o.indicesBuffers_.data() + i));
+    std::vector<::Buffer> indicesBuffers_structs = std::vector<::Buffer>();
+    indicesBuffers_structs.reserve(o.indicesBuffers_.size());
+    for (const auto &i: o.indicesBuffers_) {
+        indicesBuffers_structs.push_back(to_fbs(i));
     }
-    const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Buffer *>> indicesBuffers_offset = builder.CreateVector(indicesBuffers_offsets);
+    const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Buffer *>> indicesBuffers_offset = builder.CreateVectorOfStructs(indicesBuffers_structs);
     const ::flatbuffers::Offset<::Int> indicesType_offset = serialize_to(builder, o.indicesType_);
-    std::vector<const ::Buffer *> indptrBuffers_offsets = std::vector<const ::Buffer *>();
-    indptrBuffers_offsets.reserve(o.indptrBuffers_.size());
-    for (size_t i = 0; i < o.indptrBuffers_.size(); ++i) {
-        indptrBuffers_offsets.push_back(reinterpret_cast<const ::Buffer *>(o.indptrBuffers_.data() + i));
+    std::vector<::Buffer> indptrBuffers_structs = std::vector<::Buffer>();
+    indptrBuffers_structs.reserve(o.indptrBuffers_.size());
+    for (const auto &i: o.indptrBuffers_) {
+        indptrBuffers_structs.push_back(to_fbs(i));
     }
-    const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Buffer *>> indptrBuffers_offset = builder.CreateVector(indptrBuffers_offsets);
+    const ::flatbuffers::Offset<::flatbuffers::Vector<const ::Buffer *>> indptrBuffers_offset = builder.CreateVectorOfStructs(indptrBuffers_structs);
     const ::flatbuffers::Offset<::Int> indptrType_offset = serialize_to(builder, o.indptrType_);
 
     ::SparseTensorIndexCSFBuilder instance_builder = ::SparseTensorIndexCSFBuilder(builder);
@@ -314,7 +317,8 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const SparseTensor &o) {
     const std::pair<::flatbuffers::Offset<void>, ::Type> type_offset = serialize_to(builder, o.type_);
 
     ::SparseTensorBuilder instance_builder = ::SparseTensorBuilder(builder);
-    instance_builder.add_data(reinterpret_cast<const ::Buffer *>(&o.data_));
+    const ::Buffer data_fbs = to_fbs(o.data_);
+    instance_builder.add_data(&data_fbs);
     instance_builder.add_non_zero_length(o.non_zero_length_);
     instance_builder.add_shape(shape_offset);
     instance_builder.add_sparseIndex(sparseIndex_offset.first);

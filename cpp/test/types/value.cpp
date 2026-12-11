@@ -201,9 +201,18 @@ TypeTest test_v_timestamp_ns_utc_obj(test_v_timestamp_ns_utc, "VTimestampNsUtc")
 bool
 test_v_tri_2d() {
     ::ul::types::VTri2D t;
+    t.v_.p0_.emplace();
+    (*t.v_.p0_).x_ = 1.5;
+    (*t.v_.p0_).y_ = 2.5;
+    t.v_.p1_.emplace();
+    (*t.v_.p1_).x_ = 3.5;
+    (*t.v_.p1_).y_ = 4.5;
+    t.v_.p2_.emplace();
+    (*t.v_.p2_).x_ = 5.5;
+    (*t.v_.p2_).y_ = 6.5;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::VTri2D deserialized = ::ul::types::VTri2D(bytes);
-    return true;
+    return t == deserialized;
 }
 
 TypeTest test_v_tri_2d_obj(test_v_tri_2d, "VTri2D");

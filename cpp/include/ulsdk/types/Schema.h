@@ -801,6 +801,9 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const ListView &);
 ::flatbuffers::Offset<::LargeListView>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const LargeListView &);
 
+::Buffer
+to_fbs(const Buffer &);
+
 ::flatbuffers::Offset<::DictionaryEncoding>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const DictionaryEncoding &);
 

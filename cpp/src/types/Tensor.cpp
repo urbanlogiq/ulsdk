@@ -25,7 +25,8 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Tensor &o) {
     const std::pair<::flatbuffers::Offset<void>, ::Type> type_offset = serialize_to(builder, o.type_);
 
     ::TensorBuilder instance_builder = ::TensorBuilder(builder);
-    instance_builder.add_data(reinterpret_cast<const ::Buffer *>(&o.data_));
+    const ::Buffer data_fbs = to_fbs(o.data_);
+    instance_builder.add_data(&data_fbs);
     instance_builder.add_shape(shape_offset);
     if (strides_offset.has_value()) {
         instance_builder.add_strides(strides_offset.value());

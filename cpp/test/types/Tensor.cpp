@@ -9,6 +9,8 @@
 bool
 test_tensor() {
     ::ul::types::Tensor t;
+    t.data_.offset_ = 1;
+    t.data_.length_ = 2;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
     ::ul::types::Tensor deserialized = ::ul::types::Tensor(bytes);
     return t == deserialized;
