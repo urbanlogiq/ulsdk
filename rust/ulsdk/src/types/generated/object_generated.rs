@@ -42,13 +42,13 @@ pub const ENUM_MIN_DATA_CATALOG_OBJECT_TY: i16 = 0;
     since = "2.0.0",
     note = "Use associated constants instead. This will no longer be generated in 2021."
 )]
-pub const ENUM_MAX_DATA_CATALOG_OBJECT_TY: i16 = 24;
+pub const ENUM_MAX_DATA_CATALOG_OBJECT_TY: i16 = 26;
 #[deprecated(
     since = "2.0.0",
     note = "Use associated constants instead. This will no longer be generated in 2021."
 )]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_DATA_CATALOG_OBJECT_TY: [DataCatalogObjectTy; 25] = [
+pub const ENUM_VALUES_DATA_CATALOG_OBJECT_TY: [DataCatalogObjectTy; 27] = [
     DataCatalogObjectTy::Invalid,
     DataCatalogObjectTy::WorkLog,
     DataCatalogObjectTy::Schematic,
@@ -74,6 +74,8 @@ pub const ENUM_VALUES_DATA_CATALOG_OBJECT_TY: [DataCatalogObjectTy; 25] = [
     DataCatalogObjectTy::KpiSpec,
     DataCatalogObjectTy::GovernedDocument,
     DataCatalogObjectTy::ViewList,
+    DataCatalogObjectTy::Ontology,
+    DataCatalogObjectTy::TriplesMap,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -106,9 +108,11 @@ impl DataCatalogObjectTy {
     pub const KpiSpec: Self = Self(22);
     pub const GovernedDocument: Self = Self(23);
     pub const ViewList: Self = Self(24);
+    pub const Ontology: Self = Self(25);
+    pub const TriplesMap: Self = Self(26);
 
     pub const ENUM_MIN: i16 = 0;
-    pub const ENUM_MAX: i16 = 24;
+    pub const ENUM_MAX: i16 = 26;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Invalid,
         Self::WorkLog,
@@ -135,6 +139,8 @@ impl DataCatalogObjectTy {
         Self::KpiSpec,
         Self::GovernedDocument,
         Self::ViewList,
+        Self::Ontology,
+        Self::TriplesMap,
     ];
     /// Returns the variant's name or "" if unknown.
     pub fn variant_name(self) -> Option<&'static str> {
@@ -164,6 +170,8 @@ impl DataCatalogObjectTy {
             Self::KpiSpec => Some("KpiSpec"),
             Self::GovernedDocument => Some("GovernedDocument"),
             Self::ViewList => Some("ViewList"),
+            Self::Ontology => Some("Ontology"),
+            Self::TriplesMap => Some("TriplesMap"),
             _ => None,
         }
     }

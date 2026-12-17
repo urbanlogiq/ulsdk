@@ -9,6 +9,7 @@ public final class TestMetadata {
     @Test
     public void testDefault() {
         var instance = new com.urbanlogiq.ulsdk.types.Metadata();
+        org.junit.jupiter.api.Assertions.assertNull(instance.getClusterBy());
         org.junit.jupiter.api.Assertions.assertNull(instance.getConceptBindings());
         org.junit.jupiter.api.Assertions.assertNull(instance.getDescription());
         org.junit.jupiter.api.Assertions.assertNull(instance.getDetailSections());

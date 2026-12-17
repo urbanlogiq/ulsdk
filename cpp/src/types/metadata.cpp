@@ -2351,6 +2351,16 @@ IntegerDisplayString::operator==(const IntegerDisplayString &rhs) const {
 
 ::flatbuffers::Offset<::Metadata>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Metadata &o) {
+    std::optional<::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>>> cluster_by_offset = std::nullopt;
+    if (o.cluster_by_.has_value()) {
+        const auto &cluster_by__var = o.cluster_by_.value();
+        std::vector<::flatbuffers::Offset<::flatbuffers::String>> cluster_by_offsets = std::vector<::flatbuffers::Offset<::flatbuffers::String>>();
+        for (const auto &i: cluster_by__var) {
+            cluster_by_offsets.push_back(builder.CreateString(i));
+        }
+        const ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> cluster_by_offset_val = builder.CreateVector(cluster_by_offsets);
+        cluster_by_offset = std::make_optional(cluster_by_offset_val);
+    }
     std::optional<::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::ConceptBinding>>>> concept_bindings_offset = std::nullopt;
     if (o.concept_bindings_.has_value()) {
         const auto &concept_bindings__var = o.concept_bindings_.value();
@@ -2449,6 +2459,9 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Metadata &o) {
 
     ::MetadataBuilder instance_builder = ::MetadataBuilder(builder);
     instance_builder.add_area_selection(o.area_selection_);
+    if (cluster_by_offset.has_value()) {
+        instance_builder.add_cluster_by(cluster_by_offset.value());
+    }
     if (concept_bindings_offset.has_value()) {
         instance_builder.add_concept_bindings(concept_bindings_offset.value());
     }
@@ -2511,6 +2524,7 @@ std::vector<uint8_t> to_bytes(const Metadata &o) {
 
 Metadata::Metadata()
     : area_selection_(false)
+    , cluster_by_(std::nullopt)
     , concept_bindings_(std::nullopt)
     , dataset_category_(DatasetCategory(4294967295))
     , description_(std::nullopt)
@@ -2538,6 +2552,7 @@ Metadata::Metadata(const std::vector<uint8_t> &bytes)
 
 Metadata::Metadata(const ::Metadata *root) 
     : area_selection_(false)
+    , cluster_by_(std::nullopt)
     , concept_bindings_(std::nullopt)
     , dataset_category_(DatasetCategory(4294967295))
     , description_(std::nullopt)
@@ -2562,6 +2577,14 @@ Metadata::Metadata(const ::Metadata *root)
     }
 
     area_selection_ = root->area_selection();
+    const auto &cluster_by_vector = root->cluster_by();
+    if (cluster_by_vector != nullptr) {
+        std::vector<std::string> cluster_by__target = std::vector<std::string>();
+        for (const auto &i: *cluster_by_vector) {
+            cluster_by__target.emplace_back(i->begin(), i->end());
+        }
+        cluster_by_ = std::make_optional(cluster_by__target);
+    }
     const auto &concept_bindings_vector = root->concept_bindings();
     if (concept_bindings_vector != nullptr) {
         decltype(concept_bindings_)::value_type concept_bindings__target = decltype(concept_bindings_)::value_type();
@@ -2693,6 +2716,9 @@ Metadata::Metadata(const ::Metadata *root)
 bool
 Metadata::operator==(const Metadata &rhs) const {
     if (this->area_selection_ != rhs.area_selection_) {
+        return false;
+    }
+    if (this->cluster_by_ != rhs.cluster_by_) {
         return false;
     }
     if (this->concept_bindings_ != rhs.concept_bindings_) {

@@ -20,7 +20,7 @@ import (
 var _ = fmt.Errorf
 
 // GetObjectAtRevision -
-// Fetch an object at a given content ID revision
+// Fetch the object at the given revision
 func GetObjectAtRevision(ctx api.RequestContext, objectId id.ObjectId, contentId id.ContentId) (*object.DataCatalogObject, error) {
 	path := "/v1/api/ulv2/datacatalog/content/:object_id/:content_id"
 	path = strings.Replace(path, ":object_id", fmt.Sprintf("%v", objectId), 1)
@@ -84,7 +84,7 @@ func GetHeadRevision(ctx api.RequestContext, idParam id.ObjectId) (*object.Objec
 }
 
 // GetObject -
-// Fetch the object with the given ID at its head revision
+// Fetch the latest revision of the object with the given ID
 func GetObject(ctx api.RequestContext, idParam id.ObjectId) (*object.DataCatalogObject, error) {
 	path := "/v1/api/ulv2/datacatalog/object/:id"
 	path = strings.Replace(path, ":id", fmt.Sprintf("%v", idParam), 1)

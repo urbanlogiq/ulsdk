@@ -16,6 +16,7 @@ import { Placeholder, PlaceholderT } from './placeholder';
 import { QueryTableSource, QueryTableSourceT } from './query-table-source';
 import { TableSourceUnion, unionToTableSourceUnion, unionListToTableSourceUnion } from './table-source-union';
 import { TimeSeries, TimeSeriesT } from './time-series';
+import { TriplesMapSource, TriplesMapSourceT } from './triples-map-source';
 import { Values, ValuesT } from './values';
 import { Vector, VectorT } from './vector';
 
@@ -98,7 +99,7 @@ unpackTo(_o: TableSourceInstanceT): void {
 export class TableSourceInstanceT implements flatbuffers.IGeneratedObject {
 constructor(
   public tType: TableSourceUnion = TableSourceUnion.NONE,
-  public t: ArrowT|DataCatalogT|DriveT|GraphQueryT|PlaceholderT|QueryTableSourceT|TimeSeriesT|ValuesT|VectorT|null = null
+  public t: ArrowT|DataCatalogT|DriveT|GraphQueryT|PlaceholderT|QueryTableSourceT|TimeSeriesT|TriplesMapSourceT|ValuesT|VectorT|null = null
 ){}
 
 

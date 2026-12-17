@@ -2257,7 +2257,89 @@ func (o *TimeSeries) SerializeTo(builder *flatbuffers.Builder) flatbuffers.UOffs
 	return generated.TimeSeriesEnd(builder)
 }
 
-// TableSourceUnion is a union type. Possible concrete types: DataCatalog, Arrow, GraphQuery, QueryTableSource, Vector, Placeholder, Drive, Values, TimeSeries
+type TriplesMapSource struct {
+	Format byte
+	Inputs []string
+	Mapping id.PinnedObjectId
+	Predicates []string
+}
+
+func TriplesMapSourceFromFbs(fbs *generated.TriplesMapSource) *TriplesMapSource {
+	o := &TriplesMapSource{}
+	o.Format = byte(fbs.Format())
+	if tbl := fbs.Table(); tbl.Offset(10) != 0 {
+		o.Inputs = []string{}
+		for i := 0; i < fbs.InputsLength(); i++ {
+			o.Inputs = append(o.Inputs, string(fbs.Inputs(i)))
+		}
+	}
+	if fbsVal := fbs.Mapping(nil); fbsVal != nil {
+		o.Mapping = *id.PinnedObjectIdFromFbs(fbsVal)
+	}
+	if tbl := fbs.Table(); tbl.Offset(6) != 0 {
+		o.Predicates = []string{}
+		for i := 0; i < fbs.PredicatesLength(); i++ {
+			o.Predicates = append(o.Predicates, string(fbs.Predicates(i)))
+		}
+	}
+	return o
+}
+
+// TriplesMapSourceFromBytes deserializes a TriplesMapSource from size-prefixed FlatBuffer bytes.
+func TriplesMapSourceFromBytes(data []byte) (o *TriplesMapSource, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			o, err = nil, fmt.Errorf("TriplesMapSource: invalid FlatBuffer bytes: %v", r)
+		}
+	}()
+	fbs := generated.GetSizePrefixedRootAsTriplesMapSource(data, 0)
+	return TriplesMapSourceFromFbs(fbs), nil
+}
+
+// ToBytes serializes the TriplesMapSource to size-prefixed FlatBuffer bytes.
+func (o *TriplesMapSource) ToBytes() []byte {
+	builder := flatbuffers.NewBuilder(256)
+	offset := o.SerializeTo(builder)
+	builder.FinishSizePrefixed(offset)
+	return builder.FinishedBytes()
+}
+
+// SerializeTo writes the TriplesMapSource into a FlatBuffer builder and returns the offset.
+func (o *TriplesMapSource) SerializeTo(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
+	var inputsVecOffset flatbuffers.UOffsetT
+	if o.Inputs != nil {
+		inputsOffsets := make([]flatbuffers.UOffsetT, len(o.Inputs))
+		for i := range o.Inputs {
+			inputsOffsets[i] = builder.CreateString(o.Inputs[i])
+		}
+		generated.TriplesMapSourceStartInputsVector(builder, len(o.Inputs))
+		for i := len(o.Inputs) - 1; i >= 0; i-- {
+			builder.PrependUOffsetT(inputsOffsets[i])
+		}
+		inputsVecOffset = builder.EndVector(len(o.Inputs))
+	}
+	mappingOffset := o.Mapping.SerializeTo(builder)
+	var predicatesVecOffset flatbuffers.UOffsetT
+	if o.Predicates != nil {
+		predicatesOffsets := make([]flatbuffers.UOffsetT, len(o.Predicates))
+		for i := range o.Predicates {
+			predicatesOffsets[i] = builder.CreateString(o.Predicates[i])
+		}
+		generated.TriplesMapSourceStartPredicatesVector(builder, len(o.Predicates))
+		for i := len(o.Predicates) - 1; i >= 0; i-- {
+			builder.PrependUOffsetT(predicatesOffsets[i])
+		}
+		predicatesVecOffset = builder.EndVector(len(o.Predicates))
+	}
+	generated.TriplesMapSourceStart(builder)
+	generated.TriplesMapSourceAddFormat(builder, generated.TriplesFormat(o.Format))
+	generated.TriplesMapSourceAddInputs(builder, inputsVecOffset)
+	generated.TriplesMapSourceAddMapping(builder, mappingOffset)
+	generated.TriplesMapSourceAddPredicates(builder, predicatesVecOffset)
+	return generated.TriplesMapSourceEnd(builder)
+}
+
+// TableSourceUnion is a union type. Possible concrete types: DataCatalog, Arrow, GraphQuery, QueryTableSource, Vector, Placeholder, Drive, Values, TimeSeries, TriplesMapSource
 // Assign a pointer to one of these types.
 type TableSourceUnion interface{}
 
@@ -2339,6 +2421,10 @@ func UpdateQueryElementFromFbs(fbs *generated.UpdateQueryElement) *UpdateQueryEl
 			var u generated.TimeSeries
 			u.Init(tbl.Bytes, tbl.Pos)
 			o.Source = TimeSeriesFromFbs(&u)
+		case generated.TableSourceUnionTriplesMapSource:
+			var u generated.TriplesMapSource
+			u.Init(tbl.Bytes, tbl.Pos)
+			o.Source = TriplesMapSourceFromFbs(&u)
 		}
 	}
 	return o
@@ -2443,6 +2529,10 @@ func (o *UpdateQueryElement) SerializeTo(builder *flatbuffers.Builder) flatbuffe
 		if v != nil {
 			sourceType, sourceOffset = generated.TableSourceUnionTimeSeries, v.SerializeTo(builder)
 		}
+	case *TriplesMapSource:
+		if v != nil {
+			sourceType, sourceOffset = generated.TableSourceUnionTriplesMapSource, v.SerializeTo(builder)
+		}
 	default:
 		panic(fmt.Sprintf("UpdateQueryElement.Source: %T is not a pointer to a TableSourceUnion variant", v))
 	}
@@ -2506,6 +2596,10 @@ func DeleteQueryElementFromFbs(fbs *generated.DeleteQueryElement) *DeleteQueryEl
 			var u generated.TimeSeries
 			u.Init(tbl.Bytes, tbl.Pos)
 			o.Source = TimeSeriesFromFbs(&u)
+		case generated.TableSourceUnionTriplesMapSource:
+			var u generated.TriplesMapSource
+			u.Init(tbl.Bytes, tbl.Pos)
+			o.Source = TriplesMapSourceFromFbs(&u)
 		}
 	}
 	return o
@@ -2575,6 +2669,10 @@ func (o *DeleteQueryElement) SerializeTo(builder *flatbuffers.Builder) flatbuffe
 	case *TimeSeries:
 		if v != nil {
 			sourceType, sourceOffset = generated.TableSourceUnionTimeSeries, v.SerializeTo(builder)
+		}
+	case *TriplesMapSource:
+		if v != nil {
+			sourceType, sourceOffset = generated.TableSourceUnionTriplesMapSource, v.SerializeTo(builder)
 		}
 	default:
 		panic(fmt.Sprintf("DeleteQueryElement.Source: %T is not a pointer to a TableSourceUnion variant", v))
@@ -2733,6 +2831,10 @@ func InsertQueryElementFromFbs(fbs *generated.InsertQueryElement) *InsertQueryEl
 			var u generated.TimeSeries
 			u.Init(tbl.Bytes, tbl.Pos)
 			o.Dest = TimeSeriesFromFbs(&u)
+		case generated.TableSourceUnionTriplesMapSource:
+			var u generated.TriplesMapSource
+			u.Init(tbl.Bytes, tbl.Pos)
+			o.Dest = TriplesMapSourceFromFbs(&u)
 		}
 	}
 	if fbsVal := fbs.OnConflict(nil); fbsVal != nil {
@@ -2820,6 +2922,10 @@ func (o *InsertQueryElement) SerializeTo(builder *flatbuffers.Builder) flatbuffe
 	case *TimeSeries:
 		if v != nil {
 			destType, destOffset = generated.TableSourceUnionTimeSeries, v.SerializeTo(builder)
+		}
+	case *TriplesMapSource:
+		if v != nil {
+			destType, destOffset = generated.TableSourceUnionTriplesMapSource, v.SerializeTo(builder)
 		}
 	default:
 		panic(fmt.Sprintf("InsertQueryElement.Dest: %T is not a pointer to a TableSourceUnion variant", v))
@@ -2932,6 +3038,13 @@ const (
 	SetQuantifierByName SetQuantifier = 3
 	SetQuantifierAllByName SetQuantifier = 4
 	SetQuantifierDistinctByName SetQuantifier = 5
+)
+
+type TriplesFormat byte
+
+const (
+	TriplesFormatRow TriplesFormat = 0
+	TriplesFormatTriples TriplesFormat = 1
 )
 
 type TypeHint int8
@@ -3257,6 +3370,10 @@ func TableSourceFromFbs(fbs *generated.TableSource) *TableSource {
 			var u generated.TimeSeries
 			u.Init(tbl.Bytes, tbl.Pos)
 			o.T = TimeSeriesFromFbs(&u)
+		case generated.TableSourceUnionTriplesMapSource:
+			var u generated.TriplesMapSource
+			u.Init(tbl.Bytes, tbl.Pos)
+			o.T = TriplesMapSourceFromFbs(&u)
 		}
 	}
 	return o
@@ -3363,6 +3480,10 @@ func (o *TableSource) SerializeTo(builder *flatbuffers.Builder) flatbuffers.UOff
 		if v != nil {
 			tType, tOffset = generated.TableSourceUnionTimeSeries, v.SerializeTo(builder)
 		}
+	case *TriplesMapSource:
+		if v != nil {
+			tType, tOffset = generated.TableSourceUnionTriplesMapSource, v.SerializeTo(builder)
+		}
 	default:
 		panic(fmt.Sprintf("TableSource.T: %T is not a pointer to a TableSourceUnion variant", v))
 	}
@@ -3422,6 +3543,10 @@ func TableSourceInstanceFromFbs(fbs *generated.TableSourceInstance) *TableSource
 			var u generated.TimeSeries
 			u.Init(tbl.Bytes, tbl.Pos)
 			o.T = TimeSeriesFromFbs(&u)
+		case generated.TableSourceUnionTriplesMapSource:
+			var u generated.TriplesMapSource
+			u.Init(tbl.Bytes, tbl.Pos)
+			o.T = TriplesMapSourceFromFbs(&u)
 		}
 	}
 	return o
@@ -3487,6 +3612,10 @@ func (o *TableSourceInstance) SerializeTo(builder *flatbuffers.Builder) flatbuff
 	case *TimeSeries:
 		if v != nil {
 			tType, tOffset = generated.TableSourceUnionTimeSeries, v.SerializeTo(builder)
+		}
+	case *TriplesMapSource:
+		if v != nil {
+			tType, tOffset = generated.TableSourceUnionTriplesMapSource, v.SerializeTo(builder)
 		}
 	default:
 		panic(fmt.Sprintf("TableSourceInstance.T: %T is not a pointer to a TableSourceUnion variant", v))

@@ -3068,6 +3068,15 @@ class Metadata:
     # is to be included in the boundary selection modal
     area_selection: "bool"
 
+    # The columns, in key order, that a table's compacted base is sorted on.
+    # The sort lets time- or key-bounded scans skip row groups on their
+    # statistics. `ul_seq` is always the last key, so rows with equal keys keep
+    # their commit order. Sorting moves rows but does not change their
+    # `ul_seq` values. An empty list keeps commit order. When absent, the
+    # table sorts on its time axis: the TimeSource column, or the conventional
+    # time column when no TimeSource is declared.
+    cluster_by: Optional["List[str]"]
+
     # Ontology concepts this stream provides -- the catalog-side annotation
     # that concept-driven discovery and interest matching join on.
     # Multi-valued: real sources provide more than one concept. Relationship
@@ -3148,6 +3157,10 @@ class Metadata:
     @classmethod
     def from_fbs(cls, o: FbsMetadata) -> Self:
         area_selection = o.AreaSelection()
+        cluster_by = list()
+        if not o.ClusterByIsNone():
+            for i in range(o.ClusterByLength()):
+                cluster_by.append(o.ClusterBy(i).decode('utf-8'))
         concept_bindings = list()
         if not o.ConceptBindingsIsNone():
             for i in range(o.ConceptBindingsLength()):
@@ -3228,7 +3241,7 @@ class Metadata:
         if not o.VisualizeInExploreFieldsIsNone():
             for i in range(o.VisualizeInExploreFieldsLength()):
                 visualize_in_explore_fields.append(o.VisualizeInExploreFields(i))
-        return cls(area_selection, concept_bindings, dataset_category, description, detail_sections, display_name, do_not_filter_geometry_by_viewport, entity_ty, field_relationships, fields, foreign_keys, geometry_source, location_description_field, needs_caller_inputs, promoted_metrics, source, summary, time_source, update_cadence, visualize_in_explore_fields)
+        return cls(area_selection, cluster_by, concept_bindings, dataset_category, description, detail_sections, display_name, do_not_filter_geometry_by_viewport, entity_ty, field_relationships, fields, foreign_keys, geometry_source, location_description_field, needs_caller_inputs, promoted_metrics, source, summary, time_source, update_cadence, visualize_in_explore_fields)
 
     @classmethod
     def from_bytes(cls, data: bytes) -> Self:
@@ -3240,6 +3253,8 @@ class Metadata:
         from .generated.Metadata import (
             Start,
             AddAreaSelection,
+            AddClusterBy,
+            StartClusterByVector,
             AddConceptBindings,
             StartConceptBindingsVector,
             AddDatasetCategory,
@@ -3271,6 +3286,15 @@ class Metadata:
             StartVisualizeInExploreFieldsVector,
             End,
         )
+        cluster_by_offset = None
+        if self.cluster_by is not None:
+            cluster_by_offsets = list()
+            for value in self.cluster_by:
+                cluster_by_offsets.append(builder.CreateString(value))
+            StartClusterByVector(builder, len(self.cluster_by))
+            for i in reversed(range(len(self.cluster_by))):
+                builder.PrependUOffsetTRelative(cluster_by_offsets[i])
+            cluster_by_offset = builder.EndVector()
         concept_bindings_offset = None
         if self.concept_bindings is not None:
             concept_bindings_offsets = list()
@@ -3352,6 +3376,8 @@ class Metadata:
 
         Start(builder)
         AddAreaSelection(builder, self.area_selection)
+        if cluster_by_offset is not None:
+            AddClusterBy(builder, cluster_by_offset)
         if concept_bindings_offset is not None:
             AddConceptBindings(builder, concept_bindings_offset)
         AddDatasetCategory(builder, self.dataset_category.value)
@@ -3397,6 +3423,7 @@ class Metadata:
     @classmethod
     def make_default(cls) -> Self:
         area_selection = False
+        cluster_by = []
         concept_bindings = []
         dataset_category = DatasetCategory(0)
         description = ""
@@ -3416,11 +3443,22 @@ class Metadata:
         time_source = TimeSource.make_default()
         update_cadence = UpdateCadence(0)
         visualize_in_explore_fields = []
-        return cls(area_selection, concept_bindings, dataset_category, description, detail_sections, display_name, do_not_filter_geometry_by_viewport, entity_ty, field_relationships, fields, foreign_keys, geometry_source, location_description_field, needs_caller_inputs, promoted_metrics, source, summary, time_source, update_cadence, visualize_in_explore_fields)
+        return cls(area_selection, cluster_by, concept_bindings, dataset_category, description, detail_sections, display_name, do_not_filter_geometry_by_viewport, entity_ty, field_relationships, fields, foreign_keys, geometry_source, location_description_field, needs_caller_inputs, promoted_metrics, source, summary, time_source, update_cadence, visualize_in_explore_fields)
 
     def __eq__(self, other) -> bool:
         eq = True
         eq = eq and self.area_selection == other.area_selection
+        self_cluster_by = self.cluster_by
+        other_cluster_by = other.cluster_by
+        if self_cluster_by is not None and other_cluster_by is not None:
+            if len(self_cluster_by) != len(other_cluster_by):
+                return False
+            for i in range(len(self_cluster_by)):
+                eq = eq and self_cluster_by[i] == other_cluster_by[i]
+        elif self_cluster_by is not None and other_cluster_by is None:
+            return False
+        elif self_cluster_by is None and other_cluster_by is not None:
+            return False
         self_concept_bindings = self.concept_bindings
         other_concept_bindings = other.concept_bindings
         if self_concept_bindings is not None and other_concept_bindings is not None:

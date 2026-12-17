@@ -64,11 +64,13 @@ enum class DataCatalogObjectTy : int16_t {
   KpiSpec = 22,
   GovernedDocument = 23,
   ViewList = 24,
+  Ontology = 25,
+  TriplesMap = 26,
   MIN = Invalid,
-  MAX = ViewList
+  MAX = TriplesMap
 };
 
-inline const DataCatalogObjectTy (&EnumValuesDataCatalogObjectTy())[25] {
+inline const DataCatalogObjectTy (&EnumValuesDataCatalogObjectTy())[27] {
   static const DataCatalogObjectTy values[] = {
     DataCatalogObjectTy::Invalid,
     DataCatalogObjectTy::WorkLog,
@@ -94,13 +96,15 @@ inline const DataCatalogObjectTy (&EnumValuesDataCatalogObjectTy())[25] {
     DataCatalogObjectTy::Exploration,
     DataCatalogObjectTy::KpiSpec,
     DataCatalogObjectTy::GovernedDocument,
-    DataCatalogObjectTy::ViewList
+    DataCatalogObjectTy::ViewList,
+    DataCatalogObjectTy::Ontology,
+    DataCatalogObjectTy::TriplesMap
   };
   return values;
 }
 
 inline const char * const *EnumNamesDataCatalogObjectTy() {
-  static const char * const names[26] = {
+  static const char * const names[28] = {
     "Invalid",
     "WorkLog",
     "Schematic",
@@ -126,13 +130,15 @@ inline const char * const *EnumNamesDataCatalogObjectTy() {
     "KpiSpec",
     "GovernedDocument",
     "ViewList",
+    "Ontology",
+    "TriplesMap",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameDataCatalogObjectTy(DataCatalogObjectTy e) {
-  if (::flatbuffers::IsOutRange(e, DataCatalogObjectTy::Invalid, DataCatalogObjectTy::ViewList)) return "";
+  if (::flatbuffers::IsOutRange(e, DataCatalogObjectTy::Invalid, DataCatalogObjectTy::TriplesMap)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesDataCatalogObjectTy()[index];
 }

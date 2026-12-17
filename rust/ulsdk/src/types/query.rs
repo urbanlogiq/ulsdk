@@ -99,7 +99,8 @@ use crate::types::generated::query_generated::{
     SetQuantifier as FbsSetQuantifier, TableOrderBy as FbsTableOrderBy,
     TablePartition as FbsTablePartition, TableSource as FbsTableSource,
     TableSourceInstance as FbsTableSourceInstance, TableSourceUnion as FbsTableSourceUnion,
-    TimeSeries as FbsTimeSeries, TypeHint as FbsTypeHint,
+    TimeSeries as FbsTimeSeries, TriplesFormat as FbsTriplesFormat,
+    TriplesMapSource as FbsTriplesMapSource, TypeHint as FbsTypeHint,
     UnaryQueryElement as FbsUnaryQueryElement, UnsetArgument as FbsUnsetArgument,
     UpdateQueryElement as FbsUpdateQueryElement, ValueIndex as FbsValueIndex,
     ValueName as FbsValueName, ValueRow as FbsValueRow, Values as FbsValues, Vector as FbsVector,
@@ -359,6 +360,62 @@ impl From<FbsSetQuantifier> for SetQuantifier {
             4 => Self::AllByName,
             5 => Self::DistinctByName,
             _ => panic!("Invalid value {} when constructing SetQuantifier", fbs.0),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, FromRepr, Serialize, Deserialize)]
+#[repr(u8)]
+pub enum TriplesFormat {
+    /// Each row contains the subject inputs, requested View columns and subject.
+    /// Each selected predicate has one typed column for each of its object maps.
+    /// A named graph adds a final graph column.
+    Row = 0,
+    /// A table with explicit subject, predicate, and object columns, specifically:
+    /// ```text
+    /// s           Utf8   subject IRI, or _:label
+    /// p           Utf8   predicate IRI
+    /// o           Utf8   object: IRI, _:label, or the literal's lexical form
+    /// o_kind      UInt8  0 IRI, 1 blank node, 2 literal
+    /// o_datatype  Utf8   literal datatype IRI, else null
+    /// o_lang      Utf8   language tag, else null
+    /// g           Utf8   graph IRI from rr:graphMap, else null
+    /// ```
+    Triples = 1,
+}
+
+impl TryFrom<u8> for TriplesFormat {
+    type Error = crate::error::Error;
+    fn try_from(v: u8) -> Result<Self, crate::error::Error> {
+        TriplesFormat::from_repr(v).ok_or(crate::error::Error::InvalidEnumValue(v as i64))
+    }
+}
+
+impl TriplesFormat {
+    pub fn variant_name(&self) -> Option<&'static str> {
+        match self {
+            Self::Row => Some("Row"),
+            Self::Triples => Some("Triples"),
+            _ => None,
+        }
+    }
+}
+
+impl From<TriplesFormat> for FbsTriplesFormat {
+    fn from(val: TriplesFormat) -> Self {
+        match val {
+            TriplesFormat::Row => FbsTriplesFormat::Row,
+            TriplesFormat::Triples => FbsTriplesFormat::Triples,
+        }
+    }
+}
+
+impl From<FbsTriplesFormat> for TriplesFormat {
+    fn from(fbs: FbsTriplesFormat) -> Self {
+        match fbs.0 {
+            0 => Self::Row,
+            1 => Self::Triples,
+            _ => panic!("Invalid value {} when constructing TriplesFormat", fbs.0),
         }
     }
 }
@@ -3065,6 +3122,124 @@ impl crate::FbsSerde for TimeSeries {
     }
 }
 
+#[derive(PartialEq, Debug, Clone, Hash, Eq, Serialize, Deserialize)]
+pub struct TriplesMapSource {
+    /// Format in which to emit the data.
+    pub format: TriplesFormat,
+    /// Additional View columns for Row format. They keep their names and have
+    /// `rdf.role` set to `input`. The output always includes the subject's input columns.
+    pub inputs: Option<Vec<String>>,
+    /// The mapping ID, which permits a specific revision through the PinnedObjectId's
+    /// `cid` field.
+    pub mapping: PinnedObjectId,
+    /// Predicates to emit, empty for all predicates.
+    pub predicates: Option<Vec<String>>,
+}
+
+impl TriplesMapSource {
+    pub fn serialize_to<'a>(
+        &self,
+        builder: &mut flatbuffers::FlatBufferBuilder<'a>,
+    ) -> flatbuffers::WIPOffset<FbsTriplesMapSource<'a>> {
+        use crate::types::generated::query_generated::TriplesMapSourceBuilder as FbsTriplesMapSourceBuilder;
+
+        let inputs_offset = self.inputs.as_ref().map(|v| {
+            let mut inputs_offsets = Vec::with_capacity(v.len());
+            for val in v.iter() {
+                let offset = builder.create_string(val);
+                inputs_offsets.push(offset);
+            }
+            let inputs_offset = builder.create_vector(&inputs_offsets);
+            inputs_offset
+        });
+        let mapping_offset = self.mapping.serialize_to(builder);
+        let predicates_offset = self.predicates.as_ref().map(|v| {
+            let mut predicates_offsets = Vec::with_capacity(v.len());
+            for val in v.iter() {
+                let offset = builder.create_string(val);
+                predicates_offsets.push(offset);
+            }
+            let predicates_offset = builder.create_vector(&predicates_offsets);
+            predicates_offset
+        });
+
+        let mut bldr = FbsTriplesMapSourceBuilder::new(builder);
+        bldr.add_format(FbsTriplesFormat::from(self.format));
+        if let Some(offset) = inputs_offset {
+            bldr.add_inputs(offset);
+        }
+        bldr.add_mapping(mapping_offset);
+        if let Some(offset) = predicates_offset {
+            bldr.add_predicates(offset);
+        }
+        bldr.finish()
+    }
+}
+
+impl From<FbsTriplesMapSource<'_>> for TriplesMapSource {
+    fn from(fbs: FbsTriplesMapSource<'_>) -> Self {
+        let format = TriplesFormat::from(fbs.format());
+        let inputs = if let Some(val) = fbs.inputs() {
+            let mut inputs = Vec::new();
+            for elem in val {
+                inputs.push(elem.into());
+            }
+
+            Some(inputs)
+        } else {
+            None
+        };
+
+        let mapping = PinnedObjectId::from(fbs.mapping());
+        let predicates = if let Some(val) = fbs.predicates() {
+            let mut predicates = Vec::new();
+            for elem in val {
+                predicates.push(elem.into());
+            }
+
+            Some(predicates)
+        } else {
+            None
+        };
+
+        Self {
+            format,
+            inputs,
+            mapping,
+            predicates,
+        }
+    }
+}
+
+impl crate::FbsSerde for TriplesMapSource {
+    fn to_fbs_bytes(&self) -> Vec<u8> {
+        let mut bldr = flatbuffers::FlatBufferBuilder::new();
+        let offset = self.serialize_to(&mut bldr);
+        bldr.finish_size_prefixed(offset, None);
+        bldr.finished_data().to_vec()
+    }
+
+    fn from_fbs_bytes(bytes: &[u8]) -> Result<Self, flatbuffers::InvalidFlatbuffer> {
+        let opts = flatbuffers::VerifierOptions {
+            max_tables: 100_000_000,
+            ..Default::default()
+        };
+        let fbs = flatbuffers::size_prefixed_root_with_opts::<FbsTriplesMapSource>(&opts, bytes)?;
+        Ok(Self::from(fbs))
+    }
+}
+
+impl Default for TriplesMapSource {
+    fn default() -> Self {
+        Self {
+            format: TriplesFormat::Row,
+            inputs: None,
+            mapping: PinnedObjectId::default(),
+            predicates: None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Hash, Eq, Serialize, Deserialize)]
 pub enum TableSourceUnion {
     DataCatalog(DataCatalog),
@@ -3076,6 +3251,7 @@ pub enum TableSourceUnion {
     Drive(Drive),
     Values(Values),
     TimeSeries(TimeSeries),
+    TriplesMapSource(TriplesMapSource),
 }
 
 impl Default for TableSourceUnion {
@@ -3133,6 +3309,11 @@ impl TableSourceUnion {
             Self::TimeSeries(val) => {
                 let offset = val.serialize_to(builder).as_union_value();
                 let ty = FbsTableSourceUnion::TimeSeries;
+                (offset, ty)
+            }
+            Self::TriplesMapSource(val) => {
+                let offset = val.serialize_to(builder).as_union_value();
+                let ty = FbsTableSourceUnion::TriplesMapSource;
                 (offset, ty)
             }
         }
@@ -3261,6 +3442,9 @@ impl From<FbsUpdateQueryElement<'_>> for UpdateQueryElement {
             FbsTableSourceUnion::TimeSeries => {
                 TableSourceUnion::TimeSeries(TimeSeries::from(fbs.source_as_time_series().unwrap()))
             }
+            FbsTableSourceUnion::TriplesMapSource => TableSourceUnion::TriplesMapSource(
+                TriplesMapSource::from(fbs.source_as_triples_map_source().unwrap()),
+            ),
             _ => unreachable!(),
         };
 
@@ -3349,6 +3533,9 @@ impl From<FbsDeleteQueryElement<'_>> for DeleteQueryElement {
             FbsTableSourceUnion::TimeSeries => {
                 TableSourceUnion::TimeSeries(TimeSeries::from(fbs.source_as_time_series().unwrap()))
             }
+            FbsTableSourceUnion::TriplesMapSource => TableSourceUnion::TriplesMapSource(
+                TriplesMapSource::from(fbs.source_as_triples_map_source().unwrap()),
+            ),
             _ => unreachable!(),
         };
 
@@ -3541,6 +3728,9 @@ impl From<FbsInsertQueryElement<'_>> for InsertQueryElement {
             FbsTableSourceUnion::TimeSeries => {
                 TableSourceUnion::TimeSeries(TimeSeries::from(fbs.dest_as_time_series().unwrap()))
             }
+            FbsTableSourceUnion::TriplesMapSource => TableSourceUnion::TriplesMapSource(
+                TriplesMapSource::from(fbs.dest_as_triples_map_source().unwrap()),
+            ),
             _ => unreachable!(),
         };
 
@@ -4090,6 +4280,9 @@ impl From<FbsTableSource<'_>> for TableSource {
             FbsTableSourceUnion::TimeSeries => {
                 TableSourceUnion::TimeSeries(TimeSeries::from(fbs.t_as_time_series().unwrap()))
             }
+            FbsTableSourceUnion::TriplesMapSource => TableSourceUnion::TriplesMapSource(
+                TriplesMapSource::from(fbs.t_as_triples_map_source().unwrap()),
+            ),
             _ => unreachable!(),
         };
 
@@ -4172,6 +4365,9 @@ impl From<FbsTableSourceInstance<'_>> for TableSourceInstance {
             FbsTableSourceUnion::TimeSeries => {
                 TableSourceUnion::TimeSeries(TimeSeries::from(fbs.t_as_time_series().unwrap()))
             }
+            FbsTableSourceUnion::TriplesMapSource => TableSourceUnion::TriplesMapSource(
+                TriplesMapSource::from(fbs.t_as_triples_map_source().unwrap()),
+            ),
             _ => unreachable!(),
         };
 
@@ -4590,6 +4786,14 @@ mod tests {
         let t0 = TimeSeries::default();
         let buf = t0.to_fbs_bytes();
         let t1 = TimeSeries::from_fbs_bytes(buf.as_slice()).unwrap();
+        assert_eq!(t0, t1);
+    }
+
+    #[test]
+    fn test_triples_map_source() {
+        let t0 = TriplesMapSource::default();
+        let buf = t0.to_fbs_bytes();
+        let t1 = TriplesMapSource::from_fbs_bytes(buf.as_slice()).unwrap();
         assert_eq!(t0, t1);
     }
 

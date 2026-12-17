@@ -14,7 +14,7 @@ use crate::error::Error;
 use crate::keys::Key;
 use crate::request_context::{
     body_stream, check_response, get_endpoint, ByteStream, Environment, File, ParamMap, Region,
-    RequestContext, DELAYS,
+    RequestContext, Response, DELAYS,
 };
 
 const REQUEST_TYPE: &str = "ul1_request";
@@ -345,6 +345,19 @@ impl RequestContext for ApiKeyContext {
         params: Option<ParamMap>,
         headers: Option<HeaderMap>,
     ) -> Result<Vec<u8>, Error> {
+        self.post_with_headers(path, body, mimetype, params, headers)
+            .await
+            .map(|r| r.body)
+    }
+
+    async fn post_with_headers(
+        &self,
+        path: &str,
+        body: Bytes,
+        mimetype: &str,
+        params: Option<ParamMap>,
+        headers: Option<HeaderMap>,
+    ) -> Result<Response, Error> {
         let endpoint = get_endpoint(self.key.region(), self.environment, path);
         let client = reqwest::Client::new();
         let mut response = None;
@@ -405,11 +418,9 @@ impl RequestContext for ApiKeyContext {
             ));
         }
 
-        response
-            .bytes()
-            .await
-            .map_err(Error::Reqwest)
-            .map(|b| b.to_vec())
+        let headers = response.headers().clone();
+        let body = response.bytes().await.map_err(Error::Reqwest)?.to_vec();
+        Ok(Response { headers, body })
     }
 
     async fn upload(&self, path: &str, files: Vec<File>) -> Result<Vec<u8>, Error> {

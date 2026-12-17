@@ -2428,6 +2428,17 @@ export class Metadata {
   private _areaSelection!: boolean;
 
 /**
+ *  The columns, in key order, that a table's compacted base is sorted on.
+ *  The sort lets time- or key-bounded scans skip row groups on their
+ *  statistics. `ul_seq` is always the last key, so rows with equal keys keep
+ *  their commit order. Sorting moves rows but does not change their
+ *  `ul_seq` values. An empty list keeps commit order. When absent, the
+ *  table sorts on its time axis: the TimeSource column, or the conventional
+ *  time column when no TimeSource is declared.
+ */
+  private _clusterBy!: string[] | null;
+
+/**
  *  Ontology concepts this stream provides -- the catalog-side annotation
  *  that concept-driven discovery and interest matching join on.
  *  Multi-valued: real sources provide more than one concept. Relationship
@@ -2537,6 +2548,7 @@ export class Metadata {
       this._initFromFbs(arg);
     } else {
       this._areaSelection = false;
+      this._clusterBy = null;
       this._conceptBindings = null;
       this._datasetCategory = 0;
       this._description = null;
@@ -2561,6 +2573,11 @@ export class Metadata {
 
   private _initFromFbs(fbs: FbsMetadata): void {
     this._areaSelection = fbs.areaSelection();
+    if (fbs.clusterByLength() > 0) {
+      this._clusterBy = Array.from({ length: fbs.clusterByLength() }, (_, i) => fbs.clusterBy(i) ?? '');
+    } else {
+      this._clusterBy = null;
+    }
     if (fbs.conceptBindingsLength() > 0) {
       this._conceptBindings = Array.from({ length: fbs.conceptBindingsLength() }, (_, i) => {
         const item = fbs.conceptBindings(i);
@@ -2660,6 +2677,14 @@ export class Metadata {
 
   set areaSelection(value: boolean) {
     this._areaSelection = value;
+  }
+
+  get clusterBy(): string[] | null {
+    return this._clusterBy;
+  }
+
+  set clusterBy(value: string[] | null) {
+    this._clusterBy = value;
   }
 
   get conceptBindings(): ConceptBinding[] | null {
@@ -2817,6 +2842,7 @@ export class Metadata {
   toFbsT(): FbsMetadataT {
     const t = new FbsMetadataT();
     t.areaSelection = this._areaSelection;
+    t.clusterBy = this._clusterBy ?? [];
     t.conceptBindings = this._conceptBindings ? this._conceptBindings.map(item => item.toFbsT()) : [];
     t.datasetCategory = this._datasetCategory;
     t.description = this._description;

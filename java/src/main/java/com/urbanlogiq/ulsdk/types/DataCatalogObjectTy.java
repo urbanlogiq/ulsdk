@@ -30,4 +30,6 @@ public final class DataCatalogObjectTy {
     public static final short KpiSpec = com.urbanlogiq.ulsdk.types.generated.DataCatalogObjectTy.KpiSpec;
     public static final short GovernedDocument = com.urbanlogiq.ulsdk.types.generated.DataCatalogObjectTy.GovernedDocument;
     public static final short ViewList = com.urbanlogiq.ulsdk.types.generated.DataCatalogObjectTy.ViewList;
+    public static final short Ontology = com.urbanlogiq.ulsdk.types.generated.DataCatalogObjectTy.Ontology;
+    public static final short TriplesMap = com.urbanlogiq.ulsdk.types.generated.DataCatalogObjectTy.TriplesMap;
 }

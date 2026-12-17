@@ -4418,7 +4418,8 @@ struct Metadata FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TIME_SOURCE = 40,
     VT_NEEDS_CALLER_INPUTS = 42,
     VT_FOREIGN_KEYS = 44,
-    VT_CONCEPT_BINDINGS = 46
+    VT_CONCEPT_BINDINGS = 46,
+    VT_CLUSTER_BY = 48
   };
   const ::flatbuffers::String *display_name() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DISPLAY_NAME);
@@ -4546,6 +4547,16 @@ struct Metadata FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<ConceptBinding>> *concept_bindings() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ConceptBinding>> *>(VT_CONCEPT_BINDINGS);
   }
+  /// The columns, in key order, that a table's compacted base is sorted on.
+  /// The sort lets time- or key-bounded scans skip row groups on their
+  /// statistics. `ul_seq` is always the last key, so rows with equal keys keep
+  /// their commit order. Sorting moves rows but does not change their
+  /// `ul_seq` values. An empty list keeps commit order. When absent, the
+  /// table sorts on its time axis: the TimeSource column, or the conventional
+  /// time column when no TimeSource is declared.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *cluster_by() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_CLUSTER_BY);
+  }
   bool Verify(::flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
            VerifyOffset(verifier, VT_DISPLAY_NAME) &&
@@ -4588,6 +4599,9 @@ struct Metadata FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_CONCEPT_BINDINGS) &&
            verifier.VerifyVector(concept_bindings()) &&
            verifier.VerifyVectorOfTables(concept_bindings()) &&
+           VerifyOffset(verifier, VT_CLUSTER_BY) &&
+           verifier.VerifyVector(cluster_by()) &&
+           verifier.VerifyVectorOfStrings(cluster_by()) &&
            verifier.EndTable();
   }
 };
@@ -4686,6 +4700,9 @@ struct MetadataBuilder {
   void add_concept_bindings(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ConceptBinding>>> concept_bindings) {
     fbb_.AddOffset(Metadata::VT_CONCEPT_BINDINGS, concept_bindings);
   }
+  void add_cluster_by(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> cluster_by) {
+    fbb_.AddOffset(Metadata::VT_CLUSTER_BY, cluster_by);
+  }
   explicit MetadataBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -4720,8 +4737,10 @@ inline ::flatbuffers::Offset<Metadata> CreateMetadata(
     ::flatbuffers::Offset<void> time_source = 0,
     bool needs_caller_inputs = false,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ForeignKey>>> foreign_keys = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ConceptBinding>>> concept_bindings = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ConceptBinding>>> concept_bindings = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> cluster_by = 0) {
   MetadataBuilder builder_(_fbb);
+  builder_.add_cluster_by(cluster_by);
   builder_.add_concept_bindings(concept_bindings);
   builder_.add_foreign_keys(foreign_keys);
   builder_.add_time_source(time_source);
@@ -4775,7 +4794,8 @@ inline ::flatbuffers::Offset<Metadata> CreateMetadataDirect(
     ::flatbuffers::Offset<void> time_source = 0,
     bool needs_caller_inputs = false,
     const std::vector<::flatbuffers::Offset<ForeignKey>> *foreign_keys = nullptr,
-    const std::vector<::flatbuffers::Offset<ConceptBinding>> *concept_bindings = nullptr) {
+    const std::vector<::flatbuffers::Offset<ConceptBinding>> *concept_bindings = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *cluster_by = nullptr) {
   auto display_name__ = display_name ? _fbb.CreateString(display_name) : 0;
   auto description__ = description ? _fbb.CreateString(description) : 0;
   auto fields__ = fields ? _fbb.CreateVector<::flatbuffers::Offset<UlField>>(*fields) : 0;
@@ -4786,6 +4806,7 @@ inline ::flatbuffers::Offset<Metadata> CreateMetadataDirect(
   auto detail_sections__ = detail_sections ? _fbb.CreateVector<::flatbuffers::Offset<DetailSection>>(*detail_sections) : 0;
   auto foreign_keys__ = foreign_keys ? _fbb.CreateVector<::flatbuffers::Offset<ForeignKey>>(*foreign_keys) : 0;
   auto concept_bindings__ = concept_bindings ? _fbb.CreateVector<::flatbuffers::Offset<ConceptBinding>>(*concept_bindings) : 0;
+  auto cluster_by__ = cluster_by ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*cluster_by) : 0;
   return CreateMetadata(
       _fbb,
       display_name__,
@@ -4809,7 +4830,8 @@ inline ::flatbuffers::Offset<Metadata> CreateMetadataDirect(
       time_source,
       needs_caller_inputs,
       foreign_keys__,
-      concept_bindings__);
+      concept_bindings__,
+      cluster_by__);
 }
 
 inline bool VerifyComponentData(::flatbuffers::Verifier &verifier, const void *obj, ComponentData type) {

@@ -214,6 +214,19 @@ const (
 	FnStX                  Fn = 202
 	FnStY                  Fn = 203
 	FnDenseRank            Fn = 204
+	FnMakeArray            Fn = 205
+	FnIriSafe              Fn = 206
+	FnRdfLexical           Fn = 207
+	FnRdfDatatype          Fn = 208
+	FnRdfExpect            Fn = 209
+	FnRdfDescribe          Fn = 210
+	FnRegexpLike           Fn = 211
+	FnRdfValid             Fn = 212
+	FnRdfNumber            Fn = 213
+	FnRdfIri               Fn = 214
+	FnRdfBlank             Fn = 215
+	FnRdfCompare           Fn = 216
+	FnUlStreamId           Fn = 217
 	FnCorrelationId        Fn = 32763
 	FnUlTimezone           Fn = 32764
 	FnUlArrayContains      Fn = 32765
@@ -426,6 +439,19 @@ var EnumNamesFn = map[Fn]string{
 	FnStX:                  "StX",
 	FnStY:                  "StY",
 	FnDenseRank:            "DenseRank",
+	FnMakeArray:            "MakeArray",
+	FnIriSafe:              "IriSafe",
+	FnRdfLexical:           "RdfLexical",
+	FnRdfDatatype:          "RdfDatatype",
+	FnRdfExpect:            "RdfExpect",
+	FnRdfDescribe:          "RdfDescribe",
+	FnRegexpLike:           "RegexpLike",
+	FnRdfValid:             "RdfValid",
+	FnRdfNumber:            "RdfNumber",
+	FnRdfIri:               "RdfIri",
+	FnRdfBlank:             "RdfBlank",
+	FnRdfCompare:           "RdfCompare",
+	FnUlStreamId:           "UlStreamId",
 	FnCorrelationId:        "CorrelationId",
 	FnUlTimezone:           "UlTimezone",
 	FnUlArrayContains:      "UlArrayContains",
@@ -638,6 +664,19 @@ var EnumValuesFn = map[string]Fn{
 	"StX":                  FnStX,
 	"StY":                  FnStY,
 	"DenseRank":            FnDenseRank,
+	"MakeArray":            FnMakeArray,
+	"IriSafe":              FnIriSafe,
+	"RdfLexical":           FnRdfLexical,
+	"RdfDatatype":          FnRdfDatatype,
+	"RdfExpect":            FnRdfExpect,
+	"RdfDescribe":          FnRdfDescribe,
+	"RegexpLike":           FnRegexpLike,
+	"RdfValid":             FnRdfValid,
+	"RdfNumber":            FnRdfNumber,
+	"RdfIri":               FnRdfIri,
+	"RdfBlank":             FnRdfBlank,
+	"RdfCompare":           FnRdfCompare,
+	"UlStreamId":           FnUlStreamId,
 	"CorrelationId":        FnCorrelationId,
 	"UlTimezone":           FnUlTimezone,
 	"UlArrayContains":      FnUlArrayContains,

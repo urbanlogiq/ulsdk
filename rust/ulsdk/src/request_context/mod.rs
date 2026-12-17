@@ -31,6 +31,12 @@ pub struct File {
     pub data: Bytes,
 }
 
+/// A response body with its headers.
+pub struct Response {
+    pub headers: HeaderMap,
+    pub body: Vec<u8>,
+}
+
 /// The body of a response, in parts.
 pub type ByteStream = BoxStream<'static, Result<Bytes, Error>>;
 
@@ -95,6 +101,22 @@ pub trait RequestContext: Send + Sync {
         params: Option<ParamMap>,
         headers: Option<HeaderMap>,
     ) -> Result<Vec<u8>, Error>;
+    /// Send a POST request and return its body and headers.
+    /// The default implementation returns no headers.
+    async fn post_with_headers(
+        &self,
+        path: &str,
+        body: Bytes,
+        mimetype: &str,
+        params: Option<ParamMap>,
+        headers: Option<HeaderMap>,
+    ) -> Result<Response, Error> {
+        let body = self.post(path, body, mimetype, params, headers).await?;
+        Ok(Response {
+            headers: HeaderMap::new(),
+            body,
+        })
+    }
     async fn upload(&self, path: &str, files: Vec<File>) -> Result<Vec<u8>, Error>;
     async fn delete(
         &self,

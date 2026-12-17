@@ -89,6 +89,10 @@ public final class InsertQueryElement {
             com.google.flatbuffers.Table destFbsTable = o.dest(new com.urbanlogiq.ulsdk.types.generated.TimeSeries());
             com.urbanlogiq.ulsdk.types.generated.TimeSeries destFbsValue = (com.urbanlogiq.ulsdk.types.generated.TimeSeries)destFbsTable;
             destValue = new com.urbanlogiq.ulsdk.types.TimeSeries(destFbsValue);
+        } else if (destTy == com.urbanlogiq.ulsdk.types.generated.TableSourceUnion.TriplesMapSource) {
+            com.google.flatbuffers.Table destFbsTable = o.dest(new com.urbanlogiq.ulsdk.types.generated.TriplesMapSource());
+            com.urbanlogiq.ulsdk.types.generated.TriplesMapSource destFbsValue = (com.urbanlogiq.ulsdk.types.generated.TriplesMapSource)destFbsTable;
+            destValue = new com.urbanlogiq.ulsdk.types.TriplesMapSource(destFbsValue);
         }
         if (destValue != null) {
             this._dest = new com.urbanlogiq.ulsdk.types.TableSourceUnion(destValue);

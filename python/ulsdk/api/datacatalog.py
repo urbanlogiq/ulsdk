@@ -42,7 +42,7 @@ def get_object_at_revision(
     object_id: "ObjectId",
     content_id: "ContentId",
 ) -> DataCatalogObject:
-    """Fetch an object at a given content ID revision
+    """Fetch the object at the given revision
 
     Arguments:
     ctx: RequestContext -- A request context object
@@ -110,7 +110,7 @@ def get_object(
     ctx: RequestContext,
     id_: "ObjectId",
 ) -> DataCatalogObject:
-    """Fetch the object with the given ID at its head revision
+    """Fetch the latest revision of the object with the given ID
 
     Arguments:
     ctx: RequestContext -- A request context object

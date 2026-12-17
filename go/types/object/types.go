@@ -50,6 +50,8 @@ const (
 	DataCatalogObjectTyKpiSpec DataCatalogObjectTy = 22
 	DataCatalogObjectTyGovernedDocument DataCatalogObjectTy = 23
 	DataCatalogObjectTyViewList DataCatalogObjectTy = 24
+	DataCatalogObjectTyOntology DataCatalogObjectTy = 25
+	DataCatalogObjectTyTriplesMap DataCatalogObjectTy = 26
 )
 
 type DataCatalogObject struct {

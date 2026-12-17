@@ -10356,6 +10356,7 @@ impl<'a> Metadata<'a> {
     pub const VT_NEEDS_CALLER_INPUTS: flatbuffers::VOffsetT = 42;
     pub const VT_FOREIGN_KEYS: flatbuffers::VOffsetT = 44;
     pub const VT_CONCEPT_BINDINGS: flatbuffers::VOffsetT = 46;
+    pub const VT_CLUSTER_BY: flatbuffers::VOffsetT = 48;
 
     #[inline]
     pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -10367,6 +10368,9 @@ impl<'a> Metadata<'a> {
         args: &'args MetadataArgs<'args>,
     ) -> flatbuffers::WIPOffset<Metadata<'bldr>> {
         let mut builder = MetadataBuilder::new(_fbb);
+        if let Some(x) = args.cluster_by {
+            builder.add_cluster_by(x);
+        }
         if let Some(x) = args.concept_bindings {
             builder.add_concept_bindings(x);
         }
@@ -10724,6 +10728,26 @@ impl<'a> Metadata<'a> {
             >>(Metadata::VT_CONCEPT_BINDINGS, None)
         }
     }
+    /// The columns, in key order, that a table's compacted base is sorted on.
+    /// The sort lets time- or key-bounded scans skip row groups on their
+    /// statistics. `ul_seq` is always the last key, so rows with equal keys keep
+    /// their commit order. Sorting moves rows but does not change their
+    /// `ul_seq` values. An empty list keeps commit order. When absent, the
+    /// table sorts on its time axis: the TimeSource column, or the conventional
+    /// time column when no TimeSource is declared.
+    #[inline]
+    pub fn cluster_by(
+        &self,
+    ) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe {
+            self._tab.get::<flatbuffers::ForwardsUOffset<
+                flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>,
+            >>(Metadata::VT_CLUSTER_BY, None)
+        }
+    }
     #[inline]
     #[allow(non_snake_case)]
     pub fn geometry_source_as_no_geometry(&self) -> Option<NoGeometry<'a>> {
@@ -10859,6 +10883,7 @@ impl flatbuffers::Verifiable for Metadata<'_> {
      .visit_field::<bool>("needs_caller_inputs", Self::VT_NEEDS_CALLER_INPUTS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<ForeignKey>>>>("foreign_keys", Self::VT_FOREIGN_KEYS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<ConceptBinding>>>>("concept_bindings", Self::VT_CONCEPT_BINDINGS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("cluster_by", Self::VT_CLUSTER_BY, false)?
      .finish();
         Ok(())
     }
@@ -10904,6 +10929,9 @@ pub struct MetadataArgs<'a> {
             flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<ConceptBinding<'a>>>,
         >,
     >,
+    pub cluster_by: Option<
+        flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>,
+    >,
 }
 impl<'a> Default for MetadataArgs<'a> {
     #[inline]
@@ -10931,6 +10959,7 @@ impl<'a> Default for MetadataArgs<'a> {
             needs_caller_inputs: false,
             foreign_keys: None,
             concept_bindings: None,
+            cluster_by: None,
         }
     }
 }
@@ -10940,7 +10969,7 @@ impl Serialize for Metadata<'_> {
     where
         S: Serializer,
     {
-        let mut s = serializer.serialize_struct("Metadata", 22)?;
+        let mut s = serializer.serialize_struct("Metadata", 23)?;
         if let Some(f) = self.display_name() {
             s.serialize_field("display_name", &f)?;
         } else {
@@ -11053,6 +11082,11 @@ impl Serialize for Metadata<'_> {
             s.serialize_field("concept_bindings", &f)?;
         } else {
             s.skip_field("concept_bindings")?;
+        }
+        if let Some(f) = self.cluster_by() {
+            s.serialize_field("cluster_by", &f)?;
+        } else {
+            s.skip_field("cluster_by")?;
         }
         s.end()
     }
@@ -11244,6 +11278,16 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> MetadataBuilder<'a, 'b, A> {
         );
     }
     #[inline]
+    pub fn add_cluster_by(
+        &mut self,
+        cluster_by: flatbuffers::WIPOffset<
+            flatbuffers::Vector<'b, flatbuffers::ForwardsUOffset<&'b str>>,
+        >,
+    ) {
+        self.fbb_
+            .push_slot_always::<flatbuffers::WIPOffset<_>>(Metadata::VT_CLUSTER_BY, cluster_by);
+    }
+    #[inline]
     pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> MetadataBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MetadataBuilder {
@@ -11362,6 +11406,7 @@ impl core::fmt::Debug for Metadata<'_> {
         ds.field("needs_caller_inputs", &self.needs_caller_inputs());
         ds.field("foreign_keys", &self.foreign_keys());
         ds.field("concept_bindings", &self.concept_bindings());
+        ds.field("cluster_by", &self.cluster_by());
         ds.finish()
     }
 }

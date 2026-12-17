@@ -22,7 +22,7 @@ import { PinnedObjectId as FbsPinnedObjectId, PinnedObjectIdT as PinnedObjectId 
 import { Query as FbsQuery, QueryT as Query } from '../../types/generated/query';
 
 /**
- * Fetch an object at a given content ID revision
+ * Fetch the object at the given revision
  *
  * @param ctx - A request context object
  * @param objectId - The ID of the object to fetch content from
@@ -97,7 +97,7 @@ export async function getHeadRevision(
 }
 
 /**
- * Fetch the object with the given ID at its head revision
+ * Fetch the latest revision of the object with the given ID
  *
  * @param ctx - A request context object
  * @param id - The ID of the object to fetch

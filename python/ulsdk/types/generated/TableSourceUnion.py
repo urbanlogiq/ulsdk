@@ -13,3 +13,4 @@ class TableSourceUnion(object):
     Drive = 7
     Values = 8
     TimeSeries = 9
+    TriplesMapSource = 10

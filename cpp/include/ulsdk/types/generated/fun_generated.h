@@ -219,6 +219,19 @@ enum class Fn : int16_t {
   StX = 202,
   StY = 203,
   DenseRank = 204,
+  MakeArray = 205,
+  IriSafe = 206,
+  RdfLexical = 207,
+  RdfDatatype = 208,
+  RdfExpect = 209,
+  RdfDescribe = 210,
+  RegexpLike = 211,
+  RdfValid = 212,
+  RdfNumber = 213,
+  RdfIri = 214,
+  RdfBlank = 215,
+  RdfCompare = 216,
+  UlStreamId = 217,
   CorrelationId = 32763,
   UlTimezone = 32764,
   UlArrayContains = 32765,
@@ -227,7 +240,7 @@ enum class Fn : int16_t {
   MAX = UlArrayAny
 };
 
-inline const Fn (&EnumValuesFn())[209] {
+inline const Fn (&EnumValuesFn())[222] {
   static const Fn values[] = {
     Fn::None,
     Fn::True,
@@ -434,6 +447,19 @@ inline const Fn (&EnumValuesFn())[209] {
     Fn::StX,
     Fn::StY,
     Fn::DenseRank,
+    Fn::MakeArray,
+    Fn::IriSafe,
+    Fn::RdfLexical,
+    Fn::RdfDatatype,
+    Fn::RdfExpect,
+    Fn::RdfDescribe,
+    Fn::RegexpLike,
+    Fn::RdfValid,
+    Fn::RdfNumber,
+    Fn::RdfIri,
+    Fn::RdfBlank,
+    Fn::RdfCompare,
+    Fn::UlStreamId,
     Fn::CorrelationId,
     Fn::UlTimezone,
     Fn::UlArrayContains,
@@ -649,6 +675,19 @@ inline const char *EnumNameFn(Fn e) {
     case Fn::StX: return "StX";
     case Fn::StY: return "StY";
     case Fn::DenseRank: return "DenseRank";
+    case Fn::MakeArray: return "MakeArray";
+    case Fn::IriSafe: return "IriSafe";
+    case Fn::RdfLexical: return "RdfLexical";
+    case Fn::RdfDatatype: return "RdfDatatype";
+    case Fn::RdfExpect: return "RdfExpect";
+    case Fn::RdfDescribe: return "RdfDescribe";
+    case Fn::RegexpLike: return "RegexpLike";
+    case Fn::RdfValid: return "RdfValid";
+    case Fn::RdfNumber: return "RdfNumber";
+    case Fn::RdfIri: return "RdfIri";
+    case Fn::RdfBlank: return "RdfBlank";
+    case Fn::RdfCompare: return "RdfCompare";
+    case Fn::UlStreamId: return "UlStreamId";
     case Fn::CorrelationId: return "CorrelationId";
     case Fn::UlTimezone: return "UlTimezone";
     case Fn::UlArrayContains: return "UlArrayContains";

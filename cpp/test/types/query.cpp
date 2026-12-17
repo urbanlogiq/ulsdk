@@ -376,6 +376,16 @@ test_time_series() {
 TypeTest test_time_series_obj(test_time_series, "TimeSeries");
 
 bool
+test_triples_map_source() {
+    ::ul::types::TriplesMapSource t;
+    const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);
+    ::ul::types::TriplesMapSource deserialized = ::ul::types::TriplesMapSource(bytes);
+    return true;
+}
+
+TypeTest test_triples_map_source_obj(test_triples_map_source, "TriplesMapSource");
+
+bool
 test_unary_query_element() {
     ::ul::types::UnaryQueryElement t;
     const std::vector<uint8_t> bytes = ::ul::types::to_bytes(t);

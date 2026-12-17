@@ -116,6 +116,9 @@ struct ValuesBuilder;
 struct TimeSeries;
 struct TimeSeriesBuilder;
 
+struct TriplesMapSource;
+struct TriplesMapSourceBuilder;
+
 struct TableSourceInstance;
 struct TableSourceInstanceBuilder;
 
@@ -495,6 +498,49 @@ template<> struct TablePartitionTraits<WorklogAttributePartition> {
 bool VerifyTablePartition(::flatbuffers::Verifier &verifier, const void *obj, TablePartition type);
 bool VerifyTablePartitionVector(::flatbuffers::Verifier &verifier, const ::flatbuffers::Vector<::flatbuffers::Offset<void>> *values, const ::flatbuffers::Vector<TablePartition> *types);
 
+enum class TriplesFormat : uint8_t {
+  /// Each row contains the subject inputs, requested View columns and subject.
+  /// Each selected predicate has one typed column for each of its object maps.
+  /// A named graph adds a final graph column.
+  Row = 0,
+  /// A table with explicit subject, predicate, and object columns, specifically:
+  /// ```text
+  /// s           Utf8   subject IRI, or _:label
+  /// p           Utf8   predicate IRI
+  /// o           Utf8   object: IRI, _:label, or the literal's lexical form
+  /// o_kind      UInt8  0 IRI, 1 blank node, 2 literal
+  /// o_datatype  Utf8   literal datatype IRI, else null
+  /// o_lang      Utf8   language tag, else null
+  /// g           Utf8   graph IRI from rr:graphMap, else null
+  /// ```
+  Triples = 1,
+  MIN = Row,
+  MAX = Triples
+};
+
+inline const TriplesFormat (&EnumValuesTriplesFormat())[2] {
+  static const TriplesFormat values[] = {
+    TriplesFormat::Row,
+    TriplesFormat::Triples
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesTriplesFormat() {
+  static const char * const names[3] = {
+    "Row",
+    "Triples",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameTriplesFormat(TriplesFormat e) {
+  if (::flatbuffers::IsOutRange(e, TriplesFormat::Row, TriplesFormat::Triples)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesTriplesFormat()[index];
+}
+
 enum class TableSourceUnion : uint8_t {
   NONE = 0,
   DataCatalog = 1,
@@ -506,11 +552,12 @@ enum class TableSourceUnion : uint8_t {
   Drive = 7,
   Values = 8,
   TimeSeries = 9,
+  TriplesMapSource = 10,
   MIN = NONE,
-  MAX = TimeSeries
+  MAX = TriplesMapSource
 };
 
-inline const TableSourceUnion (&EnumValuesTableSourceUnion())[10] {
+inline const TableSourceUnion (&EnumValuesTableSourceUnion())[11] {
   static const TableSourceUnion values[] = {
     TableSourceUnion::NONE,
     TableSourceUnion::DataCatalog,
@@ -521,13 +568,14 @@ inline const TableSourceUnion (&EnumValuesTableSourceUnion())[10] {
     TableSourceUnion::Placeholder,
     TableSourceUnion::Drive,
     TableSourceUnion::Values,
-    TableSourceUnion::TimeSeries
+    TableSourceUnion::TimeSeries,
+    TableSourceUnion::TriplesMapSource
   };
   return values;
 }
 
 inline const char * const *EnumNamesTableSourceUnion() {
-  static const char * const names[11] = {
+  static const char * const names[12] = {
     "NONE",
     "DataCatalog",
     "Arrow",
@@ -538,13 +586,14 @@ inline const char * const *EnumNamesTableSourceUnion() {
     "Drive",
     "Values",
     "TimeSeries",
+    "TriplesMapSource",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameTableSourceUnion(TableSourceUnion e) {
-  if (::flatbuffers::IsOutRange(e, TableSourceUnion::NONE, TableSourceUnion::TimeSeries)) return "";
+  if (::flatbuffers::IsOutRange(e, TableSourceUnion::NONE, TableSourceUnion::TriplesMapSource)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesTableSourceUnion()[index];
 }
@@ -587,6 +636,10 @@ template<> struct TableSourceUnionTraits<Values> {
 
 template<> struct TableSourceUnionTraits<TimeSeries> {
   static const TableSourceUnion enum_value = TableSourceUnion::TimeSeries;
+};
+
+template<> struct TableSourceUnionTraits<TriplesMapSource> {
+  static const TableSourceUnion enum_value = TableSourceUnion::TriplesMapSource;
 };
 
 bool VerifyTableSourceUnion(::flatbuffers::Verifier &verifier, const void *obj, TableSourceUnion type);
@@ -3094,6 +3147,111 @@ inline ::flatbuffers::Offset<TimeSeries> CreateTimeSeriesDirect(
       tz__);
 }
 
+struct TriplesMapSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef TriplesMapSourceBuilder Builder;
+  struct Traits;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MAPPING = 4,
+    VT_PREDICATES = 6,
+    VT_FORMAT = 8,
+    VT_INPUTS = 10
+  };
+  /// The mapping ID, which permits a specific revision through the PinnedObjectId's
+  /// `cid` field.
+  const PinnedObjectId *mapping() const {
+    return GetPointer<const PinnedObjectId *>(VT_MAPPING);
+  }
+  /// Predicates to emit, empty for all predicates.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *predicates() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_PREDICATES);
+  }
+  /// Format in which to emit the data.
+  TriplesFormat format() const {
+    return static_cast<TriplesFormat>(GetField<uint8_t>(VT_FORMAT, 0));
+  }
+  /// Additional View columns for Row format. They keep their names and have
+  /// `rdf.role` set to `input`. The output always includes the subject's input columns.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *inputs() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_INPUTS);
+  }
+  bool Verify(::flatbuffers::Verifier &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_MAPPING) &&
+           verifier.VerifyTable(mapping()) &&
+           VerifyOffset(verifier, VT_PREDICATES) &&
+           verifier.VerifyVector(predicates()) &&
+           verifier.VerifyVectorOfStrings(predicates()) &&
+           VerifyField<uint8_t>(verifier, VT_FORMAT, 1) &&
+           VerifyOffset(verifier, VT_INPUTS) &&
+           verifier.VerifyVector(inputs()) &&
+           verifier.VerifyVectorOfStrings(inputs()) &&
+           verifier.EndTable();
+  }
+};
+
+struct TriplesMapSourceBuilder {
+  typedef TriplesMapSource Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_mapping(::flatbuffers::Offset<PinnedObjectId> mapping) {
+    fbb_.AddOffset(TriplesMapSource::VT_MAPPING, mapping);
+  }
+  void add_predicates(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> predicates) {
+    fbb_.AddOffset(TriplesMapSource::VT_PREDICATES, predicates);
+  }
+  void add_format(TriplesFormat format) {
+    fbb_.AddElement<uint8_t>(TriplesMapSource::VT_FORMAT, static_cast<uint8_t>(format), 0);
+  }
+  void add_inputs(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> inputs) {
+    fbb_.AddOffset(TriplesMapSource::VT_INPUTS, inputs);
+  }
+  explicit TriplesMapSourceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<TriplesMapSource> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<TriplesMapSource>(end);
+    fbb_.Required(o, TriplesMapSource::VT_MAPPING);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<TriplesMapSource> CreateTriplesMapSource(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<PinnedObjectId> mapping = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> predicates = 0,
+    TriplesFormat format = TriplesFormat::Row,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> inputs = 0) {
+  TriplesMapSourceBuilder builder_(_fbb);
+  builder_.add_inputs(inputs);
+  builder_.add_predicates(predicates);
+  builder_.add_mapping(mapping);
+  builder_.add_format(format);
+  return builder_.Finish();
+}
+
+struct TriplesMapSource::Traits {
+  using type = TriplesMapSource;
+  static auto constexpr Create = CreateTriplesMapSource;
+};
+
+inline ::flatbuffers::Offset<TriplesMapSource> CreateTriplesMapSourceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<PinnedObjectId> mapping = 0,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *predicates = nullptr,
+    TriplesFormat format = TriplesFormat::Row,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *inputs = nullptr) {
+  auto predicates__ = predicates ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*predicates) : 0;
+  auto inputs__ = inputs ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*inputs) : 0;
+  return CreateTriplesMapSource(
+      _fbb,
+      mapping,
+      predicates__,
+      format,
+      inputs__);
+}
+
 struct TableSourceInstance FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef TableSourceInstanceBuilder Builder;
   struct Traits;
@@ -3134,6 +3292,9 @@ struct TableSourceInstance FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
   }
   const TimeSeries *t_as_TimeSeries() const {
     return t_type() == TableSourceUnion::TimeSeries ? static_cast<const TimeSeries *>(t()) : nullptr;
+  }
+  const TriplesMapSource *t_as_TriplesMapSource() const {
+    return t_type() == TableSourceUnion::TriplesMapSource ? static_cast<const TriplesMapSource *>(t()) : nullptr;
   }
   bool Verify(::flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -3178,6 +3339,10 @@ template<> inline const Values *TableSourceInstance::t_as<Values>() const {
 
 template<> inline const TimeSeries *TableSourceInstance::t_as<TimeSeries>() const {
   return t_as_TimeSeries();
+}
+
+template<> inline const TriplesMapSource *TableSourceInstance::t_as<TriplesMapSource>() const {
+  return t_as_TriplesMapSource();
 }
 
 struct TableSourceInstanceBuilder {
@@ -3262,6 +3427,9 @@ struct TableSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const TimeSeries *t_as_TimeSeries() const {
     return t_type() == TableSourceUnion::TimeSeries ? static_cast<const TimeSeries *>(t()) : nullptr;
   }
+  const TriplesMapSource *t_as_TriplesMapSource() const {
+    return t_type() == TableSourceUnion::TriplesMapSource ? static_cast<const TriplesMapSource *>(t()) : nullptr;
+  }
   const ::flatbuffers::Vector<::flatbuffers::Offset<Expr>> *fields() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<Expr>> *>(VT_FIELDS);
   }
@@ -3328,6 +3496,10 @@ template<> inline const Values *TableSource::t_as<Values>() const {
 
 template<> inline const TimeSeries *TableSource::t_as<TimeSeries>() const {
   return t_as_TimeSeries();
+}
+
+template<> inline const TriplesMapSource *TableSource::t_as<TriplesMapSource>() const {
+  return t_as_TriplesMapSource();
 }
 
 struct TableSourceBuilder {
@@ -3927,6 +4099,9 @@ struct UpdateQueryElement FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   const TimeSeries *source_as_TimeSeries() const {
     return source_type() == TableSourceUnion::TimeSeries ? static_cast<const TimeSeries *>(source()) : nullptr;
   }
+  const TriplesMapSource *source_as_TriplesMapSource() const {
+    return source_type() == TableSourceUnion::TriplesMapSource ? static_cast<const TriplesMapSource *>(source()) : nullptr;
+  }
   const ::flatbuffers::Vector<::flatbuffers::Offset<SetExpr>> *sets() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SetExpr>> *>(VT_SETS);
   }
@@ -3997,6 +4172,10 @@ template<> inline const Values *UpdateQueryElement::source_as<Values>() const {
 
 template<> inline const TimeSeries *UpdateQueryElement::source_as<TimeSeries>() const {
   return source_as_TimeSeries();
+}
+
+template<> inline const TriplesMapSource *UpdateQueryElement::source_as<TriplesMapSource>() const {
+  return source_as_TriplesMapSource();
 }
 
 struct UpdateQueryElementBuilder {
@@ -4120,6 +4299,9 @@ struct DeleteQueryElement FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   const TimeSeries *source_as_TimeSeries() const {
     return source_type() == TableSourceUnion::TimeSeries ? static_cast<const TimeSeries *>(source()) : nullptr;
   }
+  const TriplesMapSource *source_as_TriplesMapSource() const {
+    return source_type() == TableSourceUnion::TriplesMapSource ? static_cast<const TriplesMapSource *>(source()) : nullptr;
+  }
   const Function *filter() const {
     return GetPointer<const Function *>(VT_FILTER);
   }
@@ -4168,6 +4350,10 @@ template<> inline const Values *DeleteQueryElement::source_as<Values>() const {
 
 template<> inline const TimeSeries *DeleteQueryElement::source_as<TimeSeries>() const {
   return source_as_TimeSeries();
+}
+
+template<> inline const TriplesMapSource *DeleteQueryElement::source_as<TriplesMapSource>() const {
+  return source_as_TriplesMapSource();
 }
 
 struct DeleteQueryElementBuilder {
@@ -4504,6 +4690,9 @@ struct InsertQueryElement FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   const TimeSeries *dest_as_TimeSeries() const {
     return dest_type() == TableSourceUnion::TimeSeries ? static_cast<const TimeSeries *>(dest()) : nullptr;
   }
+  const TriplesMapSource *dest_as_TriplesMapSource() const {
+    return dest_type() == TableSourceUnion::TriplesMapSource ? static_cast<const TriplesMapSource *>(dest()) : nullptr;
+  }
   const OnConflict *on_conflict() const {
     return GetPointer<const OnConflict *>(VT_ON_CONFLICT);
   }
@@ -4563,6 +4752,10 @@ template<> inline const Values *InsertQueryElement::dest_as<Values>() const {
 
 template<> inline const TimeSeries *InsertQueryElement::dest_as<TimeSeries>() const {
   return dest_as_TimeSeries();
+}
+
+template<> inline const TriplesMapSource *InsertQueryElement::dest_as<TriplesMapSource>() const {
+  return dest_as_TriplesMapSource();
 }
 
 struct InsertQueryElementBuilder {
@@ -5209,6 +5402,10 @@ inline bool VerifyTableSourceUnion(::flatbuffers::Verifier &verifier, const void
     }
     case TableSourceUnion::TimeSeries: {
       auto ptr = reinterpret_cast<const TimeSeries *>(obj);
+      return verifier.VerifyTable(ptr);
+    }
+    case TableSourceUnion::TriplesMapSource: {
+      auto ptr = reinterpret_cast<const TriplesMapSource *>(obj);
       return verifier.VerifyTable(ptr);
     }
     default: return true;

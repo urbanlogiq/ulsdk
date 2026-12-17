@@ -251,6 +251,7 @@ from .generated.Time import Time as FbsTime
 from .generated.TimeSeries import TimeSeries as FbsTimeSeries
 from .generated.Timestamp import Timestamp as FbsTimestamp
 from .generated.Tri2D import Tri2D as FbsTri2D
+from .generated.TriplesMapSource import TriplesMapSource as FbsTriplesMapSource
 from .generated.UnaryQueryElement import UnaryQueryElement as FbsUnaryQueryElement
 from .generated.Union import Union as FbsUnion
 from .generated.UnsetArgument import UnsetArgument as FbsUnsetArgument
@@ -334,6 +335,10 @@ class SetQuantifier(Enum):
     ByName = 3
     AllByName = 4
     DistinctByName = 5
+
+class TriplesFormat(Enum):
+    Row = 0
+    Triples = 1
 
 class TypeHint(Enum):
     None_ = 0
@@ -3158,6 +3163,129 @@ class TimeSeries:
         return eq
 
 @dataclass
+class TriplesMapSource:
+    # Format in which to emit the data.
+    format: "TriplesFormat"
+
+    # Additional View columns for Row format. They keep their names and have
+    # `rdf.role` set to `input`. The output always includes the subject's input columns.
+    inputs: Optional["List[str]"]
+
+    # The mapping ID, which permits a specific revision through the PinnedObjectId's
+    # `cid` field.
+    mapping: "PinnedObjectId"
+
+    # Predicates to emit, empty for all predicates.
+    predicates: Optional["List[str]"]
+
+    @classmethod
+    def from_fbs(cls, o: FbsTriplesMapSource) -> Self:
+        format = TriplesFormat(o.Format())
+        inputs = list()
+        if not o.InputsIsNone():
+            for i in range(o.InputsLength()):
+                inputs.append(o.Inputs(i).decode('utf-8'))
+        mapping_obj = o.Mapping()
+        if mapping_obj is not None:
+            mapping = PinnedObjectId.from_fbs(mapping_obj)
+        else:
+            raise ValueError("Mapping is required")
+        predicates = list()
+        if not o.PredicatesIsNone():
+            for i in range(o.PredicatesLength()):
+                predicates.append(o.Predicates(i).decode('utf-8'))
+        return cls(format, inputs, mapping, predicates)
+
+    @classmethod
+    def from_bytes(cls, data: bytes) -> Self:
+        deprefixed = RemoveSizePrefix(data, 0)
+        o = FbsTriplesMapSource.GetRootAs(deprefixed[0], deprefixed[1])
+        return cls.from_fbs(o)
+
+    def serialize_to(self, builder: Builder) -> int:
+        from .generated.TriplesMapSource import (
+            Start,
+            AddFormat,
+            AddInputs,
+            StartInputsVector,
+            AddMapping,
+            AddPredicates,
+            StartPredicatesVector,
+            End,
+        )
+        inputs_offset = None
+        if self.inputs is not None:
+            inputs_offsets = list()
+            for value in self.inputs:
+                inputs_offsets.append(builder.CreateString(value))
+            StartInputsVector(builder, len(self.inputs))
+            for i in reversed(range(len(self.inputs))):
+                builder.PrependUOffsetTRelative(inputs_offsets[i])
+            inputs_offset = builder.EndVector()
+        mapping_offset = self.mapping.serialize_to(builder)
+        predicates_offset = None
+        if self.predicates is not None:
+            predicates_offsets = list()
+            for value in self.predicates:
+                predicates_offsets.append(builder.CreateString(value))
+            StartPredicatesVector(builder, len(self.predicates))
+            for i in reversed(range(len(self.predicates))):
+                builder.PrependUOffsetTRelative(predicates_offsets[i])
+            predicates_offset = builder.EndVector()
+
+        Start(builder)
+        AddFormat(builder, self.format.value)
+        if inputs_offset is not None:
+            AddInputs(builder, inputs_offset)
+        AddMapping(builder, mapping_offset)
+        if predicates_offset is not None:
+            AddPredicates(builder, predicates_offset)
+        return End(builder)
+
+    def to_bytes(self) -> bytes:
+        builder = Builder(0)
+        offset = self.serialize_to(builder)
+        builder.FinishSizePrefixed(offset)
+        return builder.Output()
+
+    @classmethod
+    def make_default(cls) -> Self:
+        format = TriplesFormat(0)
+        inputs = []
+        mapping = PinnedObjectId.make_default()
+        predicates = []
+        return cls(format, inputs, mapping, predicates)
+
+    def __eq__(self, other) -> bool:
+        eq = True
+        eq = eq and self.format == other.format
+        self_inputs = self.inputs
+        other_inputs = other.inputs
+        if self_inputs is not None and other_inputs is not None:
+            if len(self_inputs) != len(other_inputs):
+                return False
+            for i in range(len(self_inputs)):
+                eq = eq and self_inputs[i] == other_inputs[i]
+        elif self_inputs is not None and other_inputs is None:
+            return False
+        elif self_inputs is None and other_inputs is not None:
+            return False
+        eq = eq and self.mapping == other.mapping
+        self_predicates = self.predicates
+        other_predicates = other.predicates
+        if self_predicates is not None and other_predicates is not None:
+            if len(self_predicates) != len(other_predicates):
+                return False
+            for i in range(len(self_predicates)):
+                eq = eq and self_predicates[i] == other_predicates[i]
+        elif self_predicates is not None and other_predicates is None:
+            return False
+        elif self_predicates is None and other_predicates is not None:
+            return False
+
+        return eq
+
+@dataclass
 class TableSourceUnion:
     value: Union[
         "DataCatalog",
@@ -3169,6 +3297,7 @@ class TableSourceUnion:
         "Drive",
         "Values",
         "TimeSeries",
+        "TriplesMapSource",
     ]
 
     def serialize_to(self, builder: Builder) -> Tuple[int, int]:
@@ -3192,6 +3321,8 @@ class TableSourceUnion:
             return (offset, TableSourceUnion().Values)
         elif isinstance(self.value, TimeSeries):
             return (offset, TableSourceUnion().TimeSeries)
+        elif isinstance(self.value, TriplesMapSource):
+            return (offset, TableSourceUnion().TriplesMapSource)
         raise ValueError("Invalid union type")
 
     @classmethod
@@ -3236,6 +3367,10 @@ class TableSourceUnion:
             val = FbsTimeSeries();
             val.Init(source, pos)
             return cls(TimeSeries.from_fbs(val))
+        elif ty == TableSourceUnion_ty_instance.TriplesMapSource:
+            val = FbsTriplesMapSource();
+            val.Init(source, pos)
+            return cls(TriplesMapSource.from_fbs(val))
         else:
             raise ValueError("Invalid union type")
 

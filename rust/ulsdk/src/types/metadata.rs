@@ -3025,6 +3025,14 @@ impl crate::FbsSerde for IntegerDisplayString {
 pub struct Metadata {
     /// is to be included in the boundary selection modal
     pub area_selection: bool,
+    /// The columns, in key order, that a table's compacted base is sorted on.
+    /// The sort lets time- or key-bounded scans skip row groups on their
+    /// statistics. `ul_seq` is always the last key, so rows with equal keys keep
+    /// their commit order. Sorting moves rows but does not change their
+    /// `ul_seq` values. An empty list keeps commit order. When absent, the
+    /// table sorts on its time axis: the TimeSource column, or the conventional
+    /// time column when no TimeSource is declared.
+    pub cluster_by: Option<Vec<String>>,
     /// Ontology concepts this stream provides -- the catalog-side annotation
     /// that concept-driven discovery and interest matching join on.
     /// Multi-valued: real sources provide more than one concept. Relationship
@@ -3092,6 +3100,15 @@ impl Metadata {
     ) -> flatbuffers::WIPOffset<FbsMetadata<'a>> {
         use crate::types::generated::metadata_generated::MetadataBuilder as FbsMetadataBuilder;
 
+        let cluster_by_offset = self.cluster_by.as_ref().map(|v| {
+            let mut cluster_by_offsets = Vec::with_capacity(v.len());
+            for val in v.iter() {
+                let offset = builder.create_string(val);
+                cluster_by_offsets.push(offset);
+            }
+            let cluster_by_offset = builder.create_vector(&cluster_by_offsets);
+            cluster_by_offset
+        });
         let concept_bindings_offset = self.concept_bindings.as_ref().map(|v| {
             let mut concept_bindings_offsets = Vec::with_capacity(v.len());
             for val in v.iter() {
@@ -3161,6 +3178,9 @@ impl Metadata {
 
         let mut bldr = FbsMetadataBuilder::new(builder);
         bldr.add_area_selection(self.area_selection);
+        if let Some(offset) = cluster_by_offset {
+            bldr.add_cluster_by(offset);
+        }
         if let Some(offset) = concept_bindings_offset {
             bldr.add_concept_bindings(offset);
         }
@@ -3215,6 +3235,17 @@ impl Metadata {
 impl From<FbsMetadata<'_>> for Metadata {
     fn from(fbs: FbsMetadata<'_>) -> Self {
         let area_selection = fbs.area_selection();
+        let cluster_by = if let Some(val) = fbs.cluster_by() {
+            let mut cluster_by = Vec::new();
+            for elem in val {
+                cluster_by.push(elem.into());
+            }
+
+            Some(cluster_by)
+        } else {
+            None
+        };
+
         let concept_bindings = if let Some(val) = fbs.concept_bindings() {
             let mut concept_bindings = Vec::new();
             for elem in val {
@@ -3359,6 +3390,7 @@ impl From<FbsMetadata<'_>> for Metadata {
 
         Self {
             area_selection,
+            cluster_by,
             concept_bindings,
             dataset_category,
             description,
@@ -3404,6 +3436,7 @@ impl Default for Metadata {
     fn default() -> Self {
         Self {
             area_selection: bool::default(),
+            cluster_by: None,
             concept_bindings: None,
             dataset_category: DatasetCategory::DC_HIDDEN,
             description: None,

@@ -678,6 +678,9 @@ func TestVectorPresenceMetadata(t *testing.T) {
 	o := &Metadata{}
 	var fbs *generated.Metadata
 	fbs = generated.GetSizePrefixedRootAsMetadata(o.ToBytes(), 0)
+	if tbl := fbs.Table(); tbl.Offset(48) != 0 {
+		t.Errorf("ClusterBy: nil vector is written")
+	}
 	if tbl := fbs.Table(); tbl.Offset(46) != 0 {
 		t.Errorf("ConceptBindings: nil vector is written")
 	}
@@ -702,6 +705,7 @@ func TestVectorPresenceMetadata(t *testing.T) {
 	if tbl := fbs.Table(); tbl.Offset(34) != 0 {
 		t.Errorf("VisualizeInExploreFields: nil vector is written")
 	}
+	o.ClusterBy = emptyOf(o.ClusterBy)
 	o.ConceptBindings = emptyOf(o.ConceptBindings)
 	o.DetailSections = emptyOf(o.DetailSections)
 	o.FieldRelationships = emptyOf(o.FieldRelationships)
@@ -712,6 +716,9 @@ func TestVectorPresenceMetadata(t *testing.T) {
 	o.VisualizeInExploreFields = emptyOf(o.VisualizeInExploreFields)
 	data := o.ToBytes()
 	fbs = generated.GetSizePrefixedRootAsMetadata(data, 0)
+	if tbl := fbs.Table(); tbl.Offset(48) == 0 {
+		t.Errorf("ClusterBy: empty vector is not written")
+	}
 	if tbl := fbs.Table(); tbl.Offset(46) == 0 {
 		t.Errorf("ConceptBindings: empty vector is not written")
 	}
@@ -739,6 +746,9 @@ func TestVectorPresenceMetadata(t *testing.T) {
 	got, err := MetadataFromBytes(data)
 	if err != nil {
 		t.Fatalf("deserialization failed: %v", err)
+	}
+	if got.ClusterBy == nil {
+		t.Errorf("ClusterBy: empty vector is read back as nil")
 	}
 	if got.ConceptBindings == nil {
 		t.Errorf("ConceptBindings: empty vector is read back as nil")

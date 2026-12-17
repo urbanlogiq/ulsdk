@@ -223,6 +223,43 @@ func (v TablePartition) String() string {
 	return "TablePartition(" + strconv.FormatInt(int64(v), 10) + ")"
 }
 
+type TriplesFormat byte
+
+const (
+	/// Each row contains the subject inputs, requested View columns and subject.
+	/// Each selected predicate has one typed column for each of its object maps.
+	/// A named graph adds a final graph column.
+	TriplesFormatRow     TriplesFormat = 0
+	/// A table with explicit subject, predicate, and object columns, specifically:
+	/// ```text
+	/// s           Utf8   subject IRI, or _:label
+	/// p           Utf8   predicate IRI
+	/// o           Utf8   object: IRI, _:label, or the literal's lexical form
+	/// o_kind      UInt8  0 IRI, 1 blank node, 2 literal
+	/// o_datatype  Utf8   literal datatype IRI, else null
+	/// o_lang      Utf8   language tag, else null
+	/// g           Utf8   graph IRI from rr:graphMap, else null
+	/// ```
+	TriplesFormatTriples TriplesFormat = 1
+)
+
+var EnumNamesTriplesFormat = map[TriplesFormat]string{
+	TriplesFormatRow:     "Row",
+	TriplesFormatTriples: "Triples",
+}
+
+var EnumValuesTriplesFormat = map[string]TriplesFormat{
+	"Row":     TriplesFormatRow,
+	"Triples": TriplesFormatTriples,
+}
+
+func (v TriplesFormat) String() string {
+	if s, ok := EnumNamesTriplesFormat[v]; ok {
+		return s
+	}
+	return "TriplesFormat(" + strconv.FormatInt(int64(v), 10) + ")"
+}
+
 type TableSourceUnion byte
 
 const (
@@ -236,6 +273,7 @@ const (
 	TableSourceUnionDrive            TableSourceUnion = 7
 	TableSourceUnionValues           TableSourceUnion = 8
 	TableSourceUnionTimeSeries       TableSourceUnion = 9
+	TableSourceUnionTriplesMapSource TableSourceUnion = 10
 )
 
 var EnumNamesTableSourceUnion = map[TableSourceUnion]string{
@@ -249,6 +287,7 @@ var EnumNamesTableSourceUnion = map[TableSourceUnion]string{
 	TableSourceUnionDrive:            "Drive",
 	TableSourceUnionValues:           "Values",
 	TableSourceUnionTimeSeries:       "TimeSeries",
+	TableSourceUnionTriplesMapSource: "TriplesMapSource",
 }
 
 var EnumValuesTableSourceUnion = map[string]TableSourceUnion{
@@ -262,6 +301,7 @@ var EnumValuesTableSourceUnion = map[string]TableSourceUnion{
 	"Drive":            TableSourceUnionDrive,
 	"Values":           TableSourceUnionValues,
 	"TimeSeries":       TableSourceUnionTimeSeries,
+	"TriplesMapSource": TableSourceUnionTriplesMapSource,
 }
 
 func (v TableSourceUnion) String() string {
@@ -2823,6 +2863,136 @@ func TimeSeriesAddTz(builder *flatbuffers.Builder, tz flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(6, flatbuffers.UOffsetT(tz), 0)
 }
 func TimeSeriesEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
+	return builder.EndObject()
+}
+type TriplesMapSource struct {
+	_tab flatbuffers.Table
+}
+
+func GetRootAsTriplesMapSource(buf []byte, offset flatbuffers.UOffsetT) *TriplesMapSource {
+	n := flatbuffers.GetUOffsetT(buf[offset:])
+	x := &TriplesMapSource{}
+	x.Init(buf, n+offset)
+	return x
+}
+
+func FinishTriplesMapSourceBuffer(builder *flatbuffers.Builder, offset flatbuffers.UOffsetT) {
+	builder.Finish(offset)
+}
+
+func GetSizePrefixedRootAsTriplesMapSource(buf []byte, offset flatbuffers.UOffsetT) *TriplesMapSource {
+	n := flatbuffers.GetUOffsetT(buf[offset+flatbuffers.SizeUint32:])
+	x := &TriplesMapSource{}
+	x.Init(buf, n+offset+flatbuffers.SizeUint32)
+	return x
+}
+
+func FinishSizePrefixedTriplesMapSourceBuffer(builder *flatbuffers.Builder, offset flatbuffers.UOffsetT) {
+	builder.FinishSizePrefixed(offset)
+}
+
+func (rcv *TriplesMapSource) Init(buf []byte, i flatbuffers.UOffsetT) {
+	rcv._tab.Bytes = buf
+	rcv._tab.Pos = i
+}
+
+func (rcv *TriplesMapSource) Table() flatbuffers.Table {
+	return rcv._tab
+}
+
+/// The mapping ID, which permits a specific revision through the PinnedObjectId's
+/// `cid` field.
+func (rcv *TriplesMapSource) Mapping(obj *PinnedObjectId) *PinnedObjectId {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PinnedObjectId)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+/// The mapping ID, which permits a specific revision through the PinnedObjectId's
+/// `cid` field.
+/// Predicates to emit, empty for all predicates.
+func (rcv *TriplesMapSource) Predicates(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *TriplesMapSource) PredicatesLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+/// Predicates to emit, empty for all predicates.
+/// Format in which to emit the data.
+func (rcv *TriplesMapSource) Format() TriplesFormat {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
+	if o != 0 {
+		return TriplesFormat(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+/// Format in which to emit the data.
+func (rcv *TriplesMapSource) MutateFormat(n TriplesFormat) bool {
+	return rcv._tab.MutateByteSlot(8, byte(n))
+}
+
+/// Additional View columns for Row format. They keep their names and have
+/// `rdf.role` set to `input`. The output always includes the subject's input columns.
+func (rcv *TriplesMapSource) Inputs(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *TriplesMapSource) InputsLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+/// Additional View columns for Row format. They keep their names and have
+/// `rdf.role` set to `input`. The output always includes the subject's input columns.
+func TriplesMapSourceStart(builder *flatbuffers.Builder) {
+	builder.StartObject(4)
+}
+func TriplesMapSourceAddMapping(builder *flatbuffers.Builder, mapping flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(mapping), 0)
+}
+func TriplesMapSourceAddPredicates(builder *flatbuffers.Builder, predicates flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(predicates), 0)
+}
+func TriplesMapSourceStartPredicatesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func TriplesMapSourceAddFormat(builder *flatbuffers.Builder, format TriplesFormat) {
+	builder.PrependByteSlot(2, byte(format), 0)
+}
+func TriplesMapSourceAddInputs(builder *flatbuffers.Builder, inputs flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(3, flatbuffers.UOffsetT(inputs), 0)
+}
+func TriplesMapSourceStartInputsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func TriplesMapSourceEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
 }
 type TableSourceInstance struct {

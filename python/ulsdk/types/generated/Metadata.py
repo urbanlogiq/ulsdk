@@ -378,8 +378,35 @@ class Metadata(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
         return o == 0
 
+    # The columns, in key order, that a table's compacted base is sorted on.
+    # The sort lets time- or key-bounded scans skip row groups on their
+    # statistics. `ul_seq` is always the last key, so rows with equal keys keep
+    # their commit order. Sorting moves rows but does not change their
+    # `ul_seq` values. An empty list keeps commit order. When absent, the
+    # table sorts on its time axis: the TimeSource column, or the conventional
+    # time column when no TimeSource is declared.
+    # Metadata
+    def ClusterBy(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # Metadata
+    def ClusterByLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # Metadata
+    def ClusterByIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
 def MetadataStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(23)
 
 def Start(builder):
     MetadataStart(builder)
@@ -563,6 +590,18 @@ def MetadataStartConceptBindingsVector(builder, numElems):
 
 def StartConceptBindingsVector(builder, numElems):
     return MetadataStartConceptBindingsVector(builder, numElems)
+
+def MetadataAddClusterBy(builder, clusterBy):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(clusterBy), 0)
+
+def AddClusterBy(builder, clusterBy):
+    MetadataAddClusterBy(builder, clusterBy)
+
+def MetadataStartClusterByVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartClusterByVector(builder, numElems):
+    return MetadataStartClusterByVector(builder, numElems)
 
 def MetadataEnd(builder):
     return builder.EndObject()

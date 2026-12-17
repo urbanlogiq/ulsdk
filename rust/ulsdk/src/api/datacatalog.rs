@@ -22,7 +22,7 @@ use crate::types::object::{
 use crate::types::query::Query;
 use crate::types::table::{DiffStream, History, NewTable, NewTableList, NewTableListResult};
 
-/// Fetch an object at a given content ID revision
+/// Fetch the object at the given revision
 ///
 /// # Arguments
 ///
@@ -80,7 +80,7 @@ pub async fn get_head_revision(
     crate::types::ObjectSummary::from_fbs_bytes(res.as_slice()).map_err(Error::from)
 }
 
-/// Fetch the object with the given ID at its head revision
+/// Fetch the latest revision of the object with the given ID
 ///
 /// # Arguments
 ///

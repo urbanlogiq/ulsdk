@@ -769,18 +769,134 @@ pub struct TablePartitionUnionTableOffset {}
     since = "2.0.0",
     note = "Use associated constants instead. This will no longer be generated in 2021."
 )]
-pub const ENUM_MIN_TABLE_SOURCE_UNION: u8 = 0;
+pub const ENUM_MIN_TRIPLES_FORMAT: u8 = 0;
 #[deprecated(
     since = "2.0.0",
     note = "Use associated constants instead. This will no longer be generated in 2021."
 )]
-pub const ENUM_MAX_TABLE_SOURCE_UNION: u8 = 9;
+pub const ENUM_MAX_TRIPLES_FORMAT: u8 = 1;
 #[deprecated(
     since = "2.0.0",
     note = "Use associated constants instead. This will no longer be generated in 2021."
 )]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_TABLE_SOURCE_UNION: [TableSourceUnion; 10] = [
+pub const ENUM_VALUES_TRIPLES_FORMAT: [TriplesFormat; 2] =
+    [TriplesFormat::Row, TriplesFormat::Triples];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct TriplesFormat(pub u8);
+#[allow(non_upper_case_globals)]
+impl TriplesFormat {
+    /// Each row contains the subject inputs, requested View columns and subject.
+    /// Each selected predicate has one typed column for each of its object maps.
+    /// A named graph adds a final graph column.
+    pub const Row: Self = Self(0);
+    /// A table with explicit subject, predicate, and object columns, specifically:
+    /// ```text
+    /// s           Utf8   subject IRI, or _:label
+    /// p           Utf8   predicate IRI
+    /// o           Utf8   object: IRI, _:label, or the literal's lexical form
+    /// o_kind      UInt8  0 IRI, 1 blank node, 2 literal
+    /// o_datatype  Utf8   literal datatype IRI, else null
+    /// o_lang      Utf8   language tag, else null
+    /// g           Utf8   graph IRI from rr:graphMap, else null
+    /// ```
+    pub const Triples: Self = Self(1);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 1;
+    pub const ENUM_VALUES: &'static [Self] = &[Self::Row, Self::Triples];
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::Row => Some("Row"),
+            Self::Triples => Some("Triples"),
+            _ => None,
+        }
+    }
+}
+impl core::fmt::Debug for TriplesFormat {
+    fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+impl Serialize for TriplesFormat {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_unit_variant(
+            "TriplesFormat",
+            self.0 as u32,
+            self.variant_name().unwrap(),
+        )
+    }
+}
+
+impl<'a> flatbuffers::Follow<'a> for TriplesFormat {
+    type Inner = Self;
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+        Self(b)
+    }
+}
+
+impl flatbuffers::Push for TriplesFormat {
+    type Output = TriplesFormat;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for TriplesFormat {
+    type Scalar = u8;
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> flatbuffers::Verifiable for TriplesFormat {
+    #[inline]
+    fn run_verifier(
+        v: &mut flatbuffers::Verifier,
+        pos: usize,
+    ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+        use self::flatbuffers::Verifiable;
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for TriplesFormat {}
+#[deprecated(
+    since = "2.0.0",
+    note = "Use associated constants instead. This will no longer be generated in 2021."
+)]
+pub const ENUM_MIN_TABLE_SOURCE_UNION: u8 = 0;
+#[deprecated(
+    since = "2.0.0",
+    note = "Use associated constants instead. This will no longer be generated in 2021."
+)]
+pub const ENUM_MAX_TABLE_SOURCE_UNION: u8 = 10;
+#[deprecated(
+    since = "2.0.0",
+    note = "Use associated constants instead. This will no longer be generated in 2021."
+)]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_TABLE_SOURCE_UNION: [TableSourceUnion; 11] = [
     TableSourceUnion::NONE,
     TableSourceUnion::DataCatalog,
     TableSourceUnion::Arrow,
@@ -791,6 +907,7 @@ pub const ENUM_VALUES_TABLE_SOURCE_UNION: [TableSourceUnion; 10] = [
     TableSourceUnion::Drive,
     TableSourceUnion::Values,
     TableSourceUnion::TimeSeries,
+    TableSourceUnion::TriplesMapSource,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -808,9 +925,10 @@ impl TableSourceUnion {
     pub const Drive: Self = Self(7);
     pub const Values: Self = Self(8);
     pub const TimeSeries: Self = Self(9);
+    pub const TriplesMapSource: Self = Self(10);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 9;
+    pub const ENUM_MAX: u8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::DataCatalog,
@@ -822,6 +940,7 @@ impl TableSourceUnion {
         Self::Drive,
         Self::Values,
         Self::TimeSeries,
+        Self::TriplesMapSource,
     ];
     /// Returns the variant's name or "" if unknown.
     pub fn variant_name(self) -> Option<&'static str> {
@@ -836,6 +955,7 @@ impl TableSourceUnion {
             Self::Drive => Some("Drive"),
             Self::Values => Some("Values"),
             Self::TimeSeries => Some("TimeSeries"),
+            Self::TriplesMapSource => Some("TriplesMapSource"),
             _ => None,
         }
     }
@@ -6916,6 +7036,249 @@ impl core::fmt::Debug for TimeSeries<'_> {
         ds.finish()
     }
 }
+pub enum TriplesMapSourceOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct TriplesMapSource<'a> {
+    pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for TriplesMapSource<'a> {
+    type Inner = TriplesMapSource<'a>;
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self {
+            _tab: flatbuffers::Table::new(buf, loc),
+        }
+    }
+}
+
+impl<'a> TriplesMapSource<'a> {
+    pub const VT_MAPPING: flatbuffers::VOffsetT = 4;
+    pub const VT_PREDICATES: flatbuffers::VOffsetT = 6;
+    pub const VT_FORMAT: flatbuffers::VOffsetT = 8;
+    pub const VT_INPUTS: flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+        TriplesMapSource { _tab: table }
+    }
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args TriplesMapSourceArgs<'args>,
+    ) -> flatbuffers::WIPOffset<TriplesMapSource<'bldr>> {
+        let mut builder = TriplesMapSourceBuilder::new(_fbb);
+        if let Some(x) = args.inputs {
+            builder.add_inputs(x);
+        }
+        if let Some(x) = args.predicates {
+            builder.add_predicates(x);
+        }
+        if let Some(x) = args.mapping {
+            builder.add_mapping(x);
+        }
+        builder.add_format(args.format);
+        builder.finish()
+    }
+
+    /// The mapping ID, which permits a specific revision through the PinnedObjectId's
+    /// `cid` field.
+    #[inline]
+    pub fn mapping(&self) -> PinnedObjectId<'a> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe {
+            self._tab
+                .get::<flatbuffers::ForwardsUOffset<PinnedObjectId>>(
+                    TriplesMapSource::VT_MAPPING,
+                    None,
+                )
+                .unwrap()
+        }
+    }
+    /// Predicates to emit, empty for all predicates.
+    #[inline]
+    pub fn predicates(
+        &self,
+    ) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe {
+            self._tab.get::<flatbuffers::ForwardsUOffset<
+                flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>,
+            >>(TriplesMapSource::VT_PREDICATES, None)
+        }
+    }
+    /// Format in which to emit the data.
+    #[inline]
+    pub fn format(&self) -> TriplesFormat {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe {
+            self._tab
+                .get::<TriplesFormat>(TriplesMapSource::VT_FORMAT, Some(TriplesFormat::Row))
+                .unwrap()
+        }
+    }
+    /// Additional View columns for Row format. They keep their names and have
+    /// `rdf.role` set to `input`. The output always includes the subject's input columns.
+    #[inline]
+    pub fn inputs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe {
+            self._tab.get::<flatbuffers::ForwardsUOffset<
+                flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>,
+            >>(TriplesMapSource::VT_INPUTS, None)
+        }
+    }
+}
+
+impl flatbuffers::Verifiable for TriplesMapSource<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut flatbuffers::Verifier,
+        pos: usize,
+    ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+        use self::flatbuffers::Verifiable;
+        v.visit_table(pos)?
+            .visit_field::<flatbuffers::ForwardsUOffset<PinnedObjectId>>(
+                "mapping",
+                Self::VT_MAPPING,
+                true,
+            )?
+            .visit_field::<flatbuffers::ForwardsUOffset<
+                flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>,
+            >>("predicates", Self::VT_PREDICATES, false)?
+            .visit_field::<TriplesFormat>("format", Self::VT_FORMAT, false)?
+            .visit_field::<flatbuffers::ForwardsUOffset<
+                flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>,
+            >>("inputs", Self::VT_INPUTS, false)?
+            .finish();
+        Ok(())
+    }
+}
+pub struct TriplesMapSourceArgs<'a> {
+    pub mapping: Option<flatbuffers::WIPOffset<PinnedObjectId<'a>>>,
+    pub predicates: Option<
+        flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>,
+    >,
+    pub format: TriplesFormat,
+    pub inputs: Option<
+        flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>,
+    >,
+}
+impl<'a> Default for TriplesMapSourceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        TriplesMapSourceArgs {
+            mapping: None, // required field
+            predicates: None,
+            format: TriplesFormat::Row,
+            inputs: None,
+        }
+    }
+}
+
+impl Serialize for TriplesMapSource<'_> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        let mut s = serializer.serialize_struct("TriplesMapSource", 4)?;
+        s.serialize_field("mapping", &self.mapping())?;
+        if let Some(f) = self.predicates() {
+            s.serialize_field("predicates", &f)?;
+        } else {
+            s.skip_field("predicates")?;
+        }
+        s.serialize_field("format", &self.format())?;
+        if let Some(f) = self.inputs() {
+            s.serialize_field("inputs", &f)?;
+        } else {
+            s.skip_field("inputs")?;
+        }
+        s.end()
+    }
+}
+
+pub struct TriplesMapSourceBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> TriplesMapSourceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_mapping(&mut self, mapping: flatbuffers::WIPOffset<PinnedObjectId<'b>>) {
+        self.fbb_
+            .push_slot_always::<flatbuffers::WIPOffset<PinnedObjectId>>(
+                TriplesMapSource::VT_MAPPING,
+                mapping,
+            );
+    }
+    #[inline]
+    pub fn add_predicates(
+        &mut self,
+        predicates: flatbuffers::WIPOffset<
+            flatbuffers::Vector<'b, flatbuffers::ForwardsUOffset<&'b str>>,
+        >,
+    ) {
+        self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(
+            TriplesMapSource::VT_PREDICATES,
+            predicates,
+        );
+    }
+    #[inline]
+    pub fn add_format(&mut self, format: TriplesFormat) {
+        self.fbb_.push_slot::<TriplesFormat>(
+            TriplesMapSource::VT_FORMAT,
+            format,
+            TriplesFormat::Row,
+        );
+    }
+    #[inline]
+    pub fn add_inputs(
+        &mut self,
+        inputs: flatbuffers::WIPOffset<
+            flatbuffers::Vector<'b, flatbuffers::ForwardsUOffset<&'b str>>,
+        >,
+    ) {
+        self.fbb_
+            .push_slot_always::<flatbuffers::WIPOffset<_>>(TriplesMapSource::VT_INPUTS, inputs);
+    }
+    #[inline]
+    pub fn new(
+        _fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+    ) -> TriplesMapSourceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        TriplesMapSourceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+    #[inline]
+    pub fn finish(self) -> flatbuffers::WIPOffset<TriplesMapSource<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_
+            .required(o, TriplesMapSource::VT_MAPPING, "mapping");
+        flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl core::fmt::Debug for TriplesMapSource<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let mut ds = f.debug_struct("TriplesMapSource");
+        ds.field("mapping", &self.mapping());
+        ds.field("predicates", &self.predicates());
+        ds.field("format", &self.format());
+        ds.field("inputs", &self.inputs());
+        ds.finish()
+    }
+}
 pub enum TableSourceInstanceOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -7107,6 +7470,20 @@ impl<'a> TableSourceInstance<'a> {
             None
         }
     }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn t_as_triples_map_source(&self) -> Option<TriplesMapSource<'a>> {
+        if self.t_type() == TableSourceUnion::TriplesMapSource {
+            let u = self.t();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+            Some(unsafe { TriplesMapSource::init_from_table(u) })
+        } else {
+            None
+        }
+    }
 }
 
 impl flatbuffers::Verifiable for TableSourceInstance<'_> {
@@ -7167,6 +7544,11 @@ impl flatbuffers::Verifiable for TableSourceInstance<'_> {
                     TableSourceUnion::TimeSeries => v
                         .verify_union_variant::<flatbuffers::ForwardsUOffset<TimeSeries>>(
                             "TableSourceUnion::TimeSeries",
+                            pos,
+                        ),
+                    TableSourceUnion::TriplesMapSource => v
+                        .verify_union_variant::<flatbuffers::ForwardsUOffset<TriplesMapSource>>(
+                            "TableSourceUnion::TriplesMapSource",
                             pos,
                         ),
                     _ => Ok(()),
@@ -7251,6 +7633,12 @@ impl Serialize for TableSourceInstance<'_> {
                 let f = self
                     .t_as_time_series()
                     .expect("Invalid union table, expected `TableSourceUnion::TimeSeries`.");
+                s.serialize_field("t", &f)?;
+            }
+            TableSourceUnion::TriplesMapSource => {
+                let f = self
+                    .t_as_triples_map_source()
+                    .expect("Invalid union table, expected `TableSourceUnion::TriplesMapSource`.");
                 s.serialize_field("t", &f)?;
             }
             _ => unimplemented!(),
@@ -7382,6 +7770,16 @@ impl core::fmt::Debug for TableSourceInstance<'_> {
             }
             TableSourceUnion::TimeSeries => {
                 if let Some(x) = self.t_as_time_series() {
+                    ds.field("t", &x)
+                } else {
+                    ds.field(
+                        "t",
+                        &"InvalidFlatbuffer: Union discriminant does not match value.",
+                    )
+                }
+            }
+            TableSourceUnion::TriplesMapSource => {
+                if let Some(x) = self.t_as_triples_map_source() {
                     ds.field("t", &x)
                 } else {
                     ds.field(
@@ -7651,6 +8049,20 @@ impl<'a> TableSource<'a> {
             None
         }
     }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn t_as_triples_map_source(&self) -> Option<TriplesMapSource<'a>> {
+        if self.t_type() == TableSourceUnion::TriplesMapSource {
+            let u = self.t();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+            Some(unsafe { TriplesMapSource::init_from_table(u) })
+        } else {
+            None
+        }
+    }
 }
 
 impl flatbuffers::Verifiable for TableSource<'_> {
@@ -7711,6 +8123,11 @@ impl flatbuffers::Verifiable for TableSource<'_> {
                     TableSourceUnion::TimeSeries => v
                         .verify_union_variant::<flatbuffers::ForwardsUOffset<TimeSeries>>(
                             "TableSourceUnion::TimeSeries",
+                            pos,
+                        ),
+                    TableSourceUnion::TriplesMapSource => v
+                        .verify_union_variant::<flatbuffers::ForwardsUOffset<TriplesMapSource>>(
+                            "TableSourceUnion::TriplesMapSource",
                             pos,
                         ),
                     _ => Ok(()),
@@ -7823,6 +8240,12 @@ impl Serialize for TableSource<'_> {
                 let f = self
                     .t_as_time_series()
                     .expect("Invalid union table, expected `TableSourceUnion::TimeSeries`.");
+                s.serialize_field("t", &f)?;
+            }
+            TableSourceUnion::TriplesMapSource => {
+                let f = self
+                    .t_as_triples_map_source()
+                    .expect("Invalid union table, expected `TableSourceUnion::TriplesMapSource`.");
                 s.serialize_field("t", &f)?;
             }
             _ => unimplemented!(),
@@ -8009,6 +8432,16 @@ impl core::fmt::Debug for TableSource<'_> {
             }
             TableSourceUnion::TimeSeries => {
                 if let Some(x) = self.t_as_time_series() {
+                    ds.field("t", &x)
+                } else {
+                    ds.field(
+                        "t",
+                        &"InvalidFlatbuffer: Union discriminant does not match value.",
+                    )
+                }
+            }
+            TableSourceUnion::TriplesMapSource => {
+                if let Some(x) = self.t_as_triples_map_source() {
                     ds.field("t", &x)
                 } else {
                     ds.field(
@@ -9383,6 +9816,20 @@ impl<'a> UpdateQueryElement<'a> {
             None
         }
     }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn source_as_triples_map_source(&self) -> Option<TriplesMapSource<'a>> {
+        if self.source_type() == TableSourceUnion::TriplesMapSource {
+            let u = self.source();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+            Some(unsafe { TriplesMapSource::init_from_table(u) })
+        } else {
+            None
+        }
+    }
 }
 
 impl flatbuffers::Verifiable for UpdateQueryElement<'_> {
@@ -9443,6 +9890,11 @@ impl flatbuffers::Verifiable for UpdateQueryElement<'_> {
                     TableSourceUnion::TimeSeries => v
                         .verify_union_variant::<flatbuffers::ForwardsUOffset<TimeSeries>>(
                             "TableSourceUnion::TimeSeries",
+                            pos,
+                        ),
+                    TableSourceUnion::TriplesMapSource => v
+                        .verify_union_variant::<flatbuffers::ForwardsUOffset<TriplesMapSource>>(
+                            "TableSourceUnion::TriplesMapSource",
                             pos,
                         ),
                     _ => Ok(()),
@@ -9557,6 +10009,12 @@ impl Serialize for UpdateQueryElement<'_> {
                 let f = self
                     .source_as_time_series()
                     .expect("Invalid union table, expected `TableSourceUnion::TimeSeries`.");
+                s.serialize_field("source", &f)?;
+            }
+            TableSourceUnion::TriplesMapSource => {
+                let f = self
+                    .source_as_triples_map_source()
+                    .expect("Invalid union table, expected `TableSourceUnion::TriplesMapSource`.");
                 s.serialize_field("source", &f)?;
             }
             _ => unimplemented!(),
@@ -9746,6 +10204,16 @@ impl core::fmt::Debug for UpdateQueryElement<'_> {
             }
             TableSourceUnion::TimeSeries => {
                 if let Some(x) = self.source_as_time_series() {
+                    ds.field("source", &x)
+                } else {
+                    ds.field(
+                        "source",
+                        &"InvalidFlatbuffer: Union discriminant does not match value.",
+                    )
+                }
+            }
+            TableSourceUnion::TriplesMapSource => {
+                if let Some(x) = self.source_as_triples_map_source() {
                     ds.field("source", &x)
                 } else {
                     ds.field(
@@ -9971,6 +10439,20 @@ impl<'a> DeleteQueryElement<'a> {
             None
         }
     }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn source_as_triples_map_source(&self) -> Option<TriplesMapSource<'a>> {
+        if self.source_type() == TableSourceUnion::TriplesMapSource {
+            let u = self.source();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+            Some(unsafe { TriplesMapSource::init_from_table(u) })
+        } else {
+            None
+        }
+    }
 }
 
 impl flatbuffers::Verifiable for DeleteQueryElement<'_> {
@@ -10031,6 +10513,11 @@ impl flatbuffers::Verifiable for DeleteQueryElement<'_> {
                     TableSourceUnion::TimeSeries => v
                         .verify_union_variant::<flatbuffers::ForwardsUOffset<TimeSeries>>(
                             "TableSourceUnion::TimeSeries",
+                            pos,
+                        ),
+                    TableSourceUnion::TriplesMapSource => v
+                        .verify_union_variant::<flatbuffers::ForwardsUOffset<TriplesMapSource>>(
+                            "TableSourceUnion::TriplesMapSource",
                             pos,
                         ),
                     _ => Ok(()),
@@ -10122,6 +10609,12 @@ impl Serialize for DeleteQueryElement<'_> {
                 let f = self
                     .source_as_time_series()
                     .expect("Invalid union table, expected `TableSourceUnion::TimeSeries`.");
+                s.serialize_field("source", &f)?;
+            }
+            TableSourceUnion::TriplesMapSource => {
+                let f = self
+                    .source_as_triples_map_source()
+                    .expect("Invalid union table, expected `TableSourceUnion::TriplesMapSource`.");
                 s.serialize_field("source", &f)?;
             }
             _ => unimplemented!(),
@@ -10267,6 +10760,16 @@ impl core::fmt::Debug for DeleteQueryElement<'_> {
             }
             TableSourceUnion::TimeSeries => {
                 if let Some(x) = self.source_as_time_series() {
+                    ds.field("source", &x)
+                } else {
+                    ds.field(
+                        "source",
+                        &"InvalidFlatbuffer: Union discriminant does not match value.",
+                    )
+                }
+            }
+            TableSourceUnion::TriplesMapSource => {
+                if let Some(x) = self.source_as_triples_map_source() {
                     ds.field("source", &x)
                 } else {
                     ds.field(
@@ -11169,6 +11672,20 @@ impl<'a> InsertQueryElement<'a> {
             None
         }
     }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn dest_as_triples_map_source(&self) -> Option<TriplesMapSource<'a>> {
+        if self.dest_type() == TableSourceUnion::TriplesMapSource {
+            let u = self.dest();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+            Some(unsafe { TriplesMapSource::init_from_table(u) })
+        } else {
+            None
+        }
+    }
 }
 
 impl flatbuffers::Verifiable for InsertQueryElement<'_> {
@@ -11237,6 +11754,11 @@ impl flatbuffers::Verifiable for InsertQueryElement<'_> {
                     TableSourceUnion::TimeSeries => v
                         .verify_union_variant::<flatbuffers::ForwardsUOffset<TimeSeries>>(
                             "TableSourceUnion::TimeSeries",
+                            pos,
+                        ),
+                    TableSourceUnion::TriplesMapSource => v
+                        .verify_union_variant::<flatbuffers::ForwardsUOffset<TriplesMapSource>>(
+                            "TableSourceUnion::TriplesMapSource",
                             pos,
                         ),
                     _ => Ok(()),
@@ -11343,6 +11865,12 @@ impl Serialize for InsertQueryElement<'_> {
                 let f = self
                     .dest_as_time_series()
                     .expect("Invalid union table, expected `TableSourceUnion::TimeSeries`.");
+                s.serialize_field("dest", &f)?;
+            }
+            TableSourceUnion::TriplesMapSource => {
+                let f = self
+                    .dest_as_triples_map_source()
+                    .expect("Invalid union table, expected `TableSourceUnion::TriplesMapSource`.");
                 s.serialize_field("dest", &f)?;
             }
             _ => unimplemented!(),
@@ -11528,6 +12056,16 @@ impl core::fmt::Debug for InsertQueryElement<'_> {
             }
             TableSourceUnion::TimeSeries => {
                 if let Some(x) = self.dest_as_time_series() {
+                    ds.field("dest", &x)
+                } else {
+                    ds.field(
+                        "dest",
+                        &"InvalidFlatbuffer: Union discriminant does not match value.",
+                    )
+                }
+            }
+            TableSourceUnion::TriplesMapSource => {
+                if let Some(x) = self.dest_as_triples_map_source() {
                     ds.field("dest", &x)
                 } else {
                     ds.field(

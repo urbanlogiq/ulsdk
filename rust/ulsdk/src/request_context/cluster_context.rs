@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use crate::error::Error;
 use crate::request_context::{
-    body_stream, check_response, ByteStream, File, ParamMap, RequestContext, DELAYS,
+    body_stream, check_response, ByteStream, File, ParamMap, RequestContext, Response, DELAYS,
 };
 use crate::{Environment, Region};
 
@@ -225,6 +225,19 @@ impl RequestContext for ClusterContext {
         params: Option<ParamMap>,
         headers: Option<HeaderMap>,
     ) -> Result<Vec<u8>, Error> {
+        self.post_with_headers(path, body, mimetype, params, headers)
+            .await
+            .map(|r| r.body)
+    }
+
+    async fn post_with_headers(
+        &self,
+        path: &str,
+        body: Bytes,
+        mimetype: &str,
+        params: Option<ParamMap>,
+        headers: Option<HeaderMap>,
+    ) -> Result<Response, Error> {
         let endpoint = self.route(path)?;
         let client = reqwest::Client::new();
         let mut headers = self.merge_headers(headers);
@@ -267,11 +280,9 @@ impl RequestContext for ClusterContext {
             ));
         }
 
-        response
-            .bytes()
-            .await
-            .map_err(Error::Reqwest)
-            .map(|b| b.to_vec())
+        let headers = response.headers().clone();
+        let body = response.bytes().await.map_err(Error::Reqwest)?.to_vec();
+        Ok(Response { headers, body })
     }
 
     async fn upload(&self, path: &str, files: Vec<File>) -> Result<Vec<u8>, Error> {

@@ -6,7 +6,7 @@ package com.urbanlogiq.ulsdk.api.datacatalog;
 
 public final class Datacatalog {
     /**
-     * Fetch an object at a given content ID revision
+     * Fetch the object at the given revision
      *
      * @param ctx A request context object
      * @param object_id The ID of the object to fetch content from
@@ -72,7 +72,7 @@ public final class Datacatalog {
     }
 
     /**
-     * Fetch the object with the given ID at its head revision
+     * Fetch the latest revision of the object with the given ID
      *
      * @param ctx A request context object
      * @param id The ID of the object to fetch

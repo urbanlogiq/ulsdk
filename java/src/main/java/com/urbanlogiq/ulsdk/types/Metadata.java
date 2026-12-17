@@ -17,6 +17,23 @@ public final class Metadata {
     }
 
     /**
+     *  The columns, in key order, that a table's compacted base is sorted on.
+     *  The sort lets time- or key-bounded scans skip row groups on their
+     *  statistics. `ul_seq` is always the last key, so rows with equal keys keep
+     *  their commit order. Sorting moves rows but does not change their
+     *  `ul_seq` values. An empty list keeps commit order. When absent, the
+     *  table sorts on its time axis: the TimeSource column, or the conventional
+     *  time column when no TimeSource is declared.
+     */
+    String[] _clusterBy;
+    public String[] getClusterBy() {
+        return this._clusterBy;
+    }
+    public void setClusterBy(String[] value) {
+        this._clusterBy = value;
+    }
+
+    /**
      *  Ontology concepts this stream provides -- the catalog-side annotation
      *  that concept-driven discovery and interest matching join on.
      *  Multi-valued: real sources provide more than one concept. Relationship
@@ -233,6 +250,13 @@ public final class Metadata {
 
     public Metadata(com.urbanlogiq.ulsdk.types.generated.Metadata o) {
         this._areaSelection = o.areaSelection();
+        if (o.clusterByVector() != null) {
+            String[] clusterBy = new String[o.clusterByLength()];
+            for (int i = 0; i < o.clusterByLength(); i++) {
+                clusterBy[i] = (String)o.clusterBy(i);
+            }
+            this._clusterBy = clusterBy;
+        }
         if (o.conceptBindingsVector() != null) {
             com.urbanlogiq.ulsdk.types.ConceptBinding[] conceptBindings = new com.urbanlogiq.ulsdk.types.ConceptBinding[o.conceptBindingsLength()];
             for (int i = 0; i < o.conceptBindingsLength(); i++) {
@@ -367,6 +391,18 @@ public final class Metadata {
     }
 
     public int serializeTo(com.google.flatbuffers.FlatBufferBuilder builder) {
+        Integer clusterByOffset = null;
+        if (this._clusterBy != null) {
+            int[] clusterByOffsets = new int[this._clusterBy.length];
+            for (int i = 0; i < this._clusterBy.length; i++) {
+                clusterByOffsets[i] = builder.createString(this._clusterBy[i]);
+            }
+            com.urbanlogiq.ulsdk.types.generated.Metadata.startClusterByVector(builder, this._clusterBy.length);
+            for (int i = clusterByOffsets.length - 1; i >= 0; i--) {
+                builder.addOffset(clusterByOffsets[i]);
+            }
+            clusterByOffset = builder.endVector();
+        }
         Integer conceptBindingsOffset = null;
         if (this._conceptBindings != null) {
             int[] conceptBindingsOffsets = new int[this._conceptBindings.length];;
@@ -473,6 +509,9 @@ public final class Metadata {
         }
         com.urbanlogiq.ulsdk.types.generated.Metadata.startMetadata(builder);
         com.urbanlogiq.ulsdk.types.generated.Metadata.addAreaSelection(builder, this._areaSelection);
+        if (clusterByOffset != null) {
+            com.urbanlogiq.ulsdk.types.generated.Metadata.addClusterBy(builder, clusterByOffset);
+        }
         if (conceptBindingsOffset != null) {
             com.urbanlogiq.ulsdk.types.generated.Metadata.addConceptBindings(builder, conceptBindingsOffset);
         }

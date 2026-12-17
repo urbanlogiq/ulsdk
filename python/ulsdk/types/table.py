@@ -165,6 +165,8 @@ from .query import (
     TableSourceInstance,
     TableSourceUnion,
     TimeSeries,
+    TriplesFormat,
+    TriplesMapSource,
     TypeHint,
     UnaryQueryElement,
     UnsetArgument,
@@ -333,6 +335,7 @@ from .generated.Time import Time as FbsTime
 from .generated.TimeSeries import TimeSeries as FbsTimeSeries
 from .generated.Timestamp import Timestamp as FbsTimestamp
 from .generated.Tri2D import Tri2D as FbsTri2D
+from .generated.TriplesMapSource import TriplesMapSource as FbsTriplesMapSource
 from .generated.UnaryQueryElement import UnaryQueryElement as FbsUnaryQueryElement
 from .generated.Union import Union as FbsUnion
 from .generated.UnsetArgument import UnsetArgument as FbsUnsetArgument

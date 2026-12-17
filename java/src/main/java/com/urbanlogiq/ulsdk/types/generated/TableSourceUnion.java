@@ -18,8 +18,9 @@ public final class TableSourceUnion {
   public static final byte Drive = 7;
   public static final byte Values = 8;
   public static final byte TimeSeries = 9;
+  public static final byte TriplesMapSource = 10;
 
-  public static final String[] names = { "NONE", "DataCatalog", "Arrow", "GraphQuery", "QueryTableSource", "Vector", "Placeholder", "Drive", "Values", "TimeSeries", };
+  public static final String[] names = { "NONE", "DataCatalog", "Arrow", "GraphQuery", "QueryTableSource", "Vector", "Placeholder", "Drive", "Values", "TimeSeries", "TriplesMapSource", };
 
   public static String name(int e) { return names[e]; }
 }

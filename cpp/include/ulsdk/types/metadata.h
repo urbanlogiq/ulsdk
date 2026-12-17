@@ -659,6 +659,7 @@ struct IntegerDisplayString {
 
 struct Metadata {
     bool area_selection_;
+    std::optional<std::vector<std::string>> cluster_by_;
     std::optional<std::vector<ConceptBinding>> concept_bindings_;
     DatasetCategory dataset_category_;
     std::optional<std::string> description_;

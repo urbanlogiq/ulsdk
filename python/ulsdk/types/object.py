@@ -307,6 +307,8 @@ class DataCatalogObjectTy(Enum):
     KpiSpec = 22
     GovernedDocument = 23
     ViewList = 24
+    Ontology = 25
+    TriplesMap = 26
 
 
 @dataclass

@@ -16,7 +16,8 @@ public final class TableSourceUnion {
             && !(value instanceof com.urbanlogiq.ulsdk.types.Placeholder)
             && !(value instanceof com.urbanlogiq.ulsdk.types.Drive)
             && !(value instanceof com.urbanlogiq.ulsdk.types.Values)
-            && !(value instanceof com.urbanlogiq.ulsdk.types.TimeSeries)) {
+            && !(value instanceof com.urbanlogiq.ulsdk.types.TimeSeries)
+            && !(value instanceof com.urbanlogiq.ulsdk.types.TriplesMapSource)) {
             throw new com.urbanlogiq.ulsdk.InvalidVariantException("TableSourceUnion", value);
         }
 
@@ -69,6 +70,11 @@ public final class TableSourceUnion {
             int offset = o.serializeTo(builder);
             byte ty = com.urbanlogiq.ulsdk.types.generated.TableSourceUnion.TimeSeries;
             return new com.urbanlogiq.ulsdk.Pair<Integer, Byte>(offset, ty);
+        } else if (this._value instanceof com.urbanlogiq.ulsdk.types.TriplesMapSource) {
+            com.urbanlogiq.ulsdk.types.TriplesMapSource o = (com.urbanlogiq.ulsdk.types.TriplesMapSource)this._value;
+            int offset = o.serializeTo(builder);
+            byte ty = com.urbanlogiq.ulsdk.types.generated.TableSourceUnion.TriplesMapSource;
+            return new com.urbanlogiq.ulsdk.Pair<Integer, Byte>(offset, ty);
         } else {
             throw new RuntimeException("unreachable variant");
         }
@@ -97,6 +103,8 @@ public final class TableSourceUnion {
             this._value = new com.urbanlogiq.ulsdk.types.Values((com.urbanlogiq.ulsdk.types.generated.Values)o);
         } else if (ty == com.urbanlogiq.ulsdk.types.generated.TableSourceUnion.TimeSeries) {
             this._value = new com.urbanlogiq.ulsdk.types.TimeSeries((com.urbanlogiq.ulsdk.types.generated.TimeSeries)o);
+        } else if (ty == com.urbanlogiq.ulsdk.types.generated.TableSourceUnion.TriplesMapSource) {
+            this._value = new com.urbanlogiq.ulsdk.types.TriplesMapSource((com.urbanlogiq.ulsdk.types.generated.TriplesMapSource)o);
         }
     }
 

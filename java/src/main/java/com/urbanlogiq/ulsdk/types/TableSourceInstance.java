@@ -52,6 +52,10 @@ public final class TableSourceInstance {
             com.google.flatbuffers.Table tFbsTable = o.t(new com.urbanlogiq.ulsdk.types.generated.TimeSeries());
             com.urbanlogiq.ulsdk.types.generated.TimeSeries tFbsValue = (com.urbanlogiq.ulsdk.types.generated.TimeSeries)tFbsTable;
             tValue = new com.urbanlogiq.ulsdk.types.TimeSeries(tFbsValue);
+        } else if (tTy == com.urbanlogiq.ulsdk.types.generated.TableSourceUnion.TriplesMapSource) {
+            com.google.flatbuffers.Table tFbsTable = o.t(new com.urbanlogiq.ulsdk.types.generated.TriplesMapSource());
+            com.urbanlogiq.ulsdk.types.generated.TriplesMapSource tFbsValue = (com.urbanlogiq.ulsdk.types.generated.TriplesMapSource)tFbsTable;
+            tValue = new com.urbanlogiq.ulsdk.types.TriplesMapSource(tFbsValue);
         }
         if (tValue != null) {
             this._t = new com.urbanlogiq.ulsdk.types.TableSourceUnion(tValue);

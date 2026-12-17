@@ -262,6 +262,10 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TableSourceUnion &
         const std::shared_ptr<TimeSeries> &v = std::get<std::shared_ptr<TimeSeries>>(o);
         const auto offset = serialize_to(builder, *v);
         return std::make_pair(offset.Union(), ::TableSourceUnion::TimeSeries);
+    } else if (std::holds_alternative<std::shared_ptr<TriplesMapSource>>(o)) {
+        const std::shared_ptr<TriplesMapSource> &v = std::get<std::shared_ptr<TriplesMapSource>>(o);
+        const auto offset = serialize_to(builder, *v);
+        return std::make_pair(offset.Union(), ::TableSourceUnion::TriplesMapSource);
     } else { 
         throw std::runtime_error("unreachable");
     }
@@ -2713,6 +2717,109 @@ TimeSeries::operator==(const TimeSeries &rhs) const {
     return true;
 }
 
+::flatbuffers::Offset<::TriplesMapSource>
+serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TriplesMapSource &o) {
+    std::optional<::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>>> inputs_offset = std::nullopt;
+    if (o.inputs_.has_value()) {
+        const auto &inputs__var = o.inputs_.value();
+        std::vector<::flatbuffers::Offset<::flatbuffers::String>> inputs_offsets = std::vector<::flatbuffers::Offset<::flatbuffers::String>>();
+        for (const auto &i: inputs__var) {
+            inputs_offsets.push_back(builder.CreateString(i));
+        }
+        const ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> inputs_offset_val = builder.CreateVector(inputs_offsets);
+        inputs_offset = std::make_optional(inputs_offset_val);
+    }
+    const ::flatbuffers::Offset<::PinnedObjectId> mapping_offset = serialize_to(builder, o.mapping_);
+    std::optional<::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>>> predicates_offset = std::nullopt;
+    if (o.predicates_.has_value()) {
+        const auto &predicates__var = o.predicates_.value();
+        std::vector<::flatbuffers::Offset<::flatbuffers::String>> predicates_offsets = std::vector<::flatbuffers::Offset<::flatbuffers::String>>();
+        for (const auto &i: predicates__var) {
+            predicates_offsets.push_back(builder.CreateString(i));
+        }
+        const ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> predicates_offset_val = builder.CreateVector(predicates_offsets);
+        predicates_offset = std::make_optional(predicates_offset_val);
+    }
+
+    ::TriplesMapSourceBuilder instance_builder = ::TriplesMapSourceBuilder(builder);
+    instance_builder.add_format(o.format_);
+    if (inputs_offset.has_value()) {
+        instance_builder.add_inputs(inputs_offset.value());
+    }
+    instance_builder.add_mapping(mapping_offset);
+    if (predicates_offset.has_value()) {
+        instance_builder.add_predicates(predicates_offset.value());
+    }
+    return instance_builder.Finish();
+}
+
+std::vector<uint8_t> to_bytes(const TriplesMapSource &o) {
+    ::flatbuffers::FlatBufferBuilder builder;
+    const auto offset = serialize_to(builder, o);
+    builder.FinishSizePrefixed(offset);
+    const auto span = builder.GetBufferSpan();
+    return std::vector<uint8_t>(span.begin(), span.end());
+}
+
+TriplesMapSource::TriplesMapSource()
+    : format_(TriplesFormat(0))
+    , inputs_(std::nullopt)
+    , mapping_()
+    , predicates_(std::nullopt) {
+}
+
+TriplesMapSource::TriplesMapSource(const std::vector<uint8_t> &bytes)
+    : TriplesMapSource(::flatbuffers::GetSizePrefixedRoot<::TriplesMapSource>(bytes.data())) {
+}
+
+TriplesMapSource::TriplesMapSource(const ::TriplesMapSource *root) 
+    : format_(TriplesFormat(0))
+    , inputs_(std::nullopt)
+    , mapping_()
+    , predicates_(std::nullopt) {
+    if (root == nullptr) {
+        throw std::runtime_error("cannot deserialize flatbuffer type");
+    }
+
+    format_ = root->format();
+    const auto &inputs_vector = root->inputs();
+    if (inputs_vector != nullptr) {
+        std::vector<std::string> inputs__target = std::vector<std::string>();
+        for (const auto &i: *inputs_vector) {
+            inputs__target.emplace_back(i->begin(), i->end());
+        }
+        inputs_ = std::make_optional(inputs__target);
+    }
+    if (root->mapping() != nullptr) {
+        mapping_ = decltype(mapping_)(root->mapping());
+    }
+    const auto &predicates_vector = root->predicates();
+    if (predicates_vector != nullptr) {
+        std::vector<std::string> predicates__target = std::vector<std::string>();
+        for (const auto &i: *predicates_vector) {
+            predicates__target.emplace_back(i->begin(), i->end());
+        }
+        predicates_ = std::make_optional(predicates__target);
+    }
+}
+
+bool
+TriplesMapSource::operator==(const TriplesMapSource &rhs) const {
+    if (this->format_ != rhs.format_) {
+        return false;
+    }
+    if (this->inputs_ != rhs.inputs_) {
+        return false;
+    }
+    if (this->mapping_ != rhs.mapping_) {
+        return false;
+    }
+    if (this->predicates_ != rhs.predicates_) {
+        return false;
+    }
+    return true;
+}
+
 ::flatbuffers::Offset<::UpdateQueryElement>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const UpdateQueryElement &o) {
     std::optional<::flatbuffers::Offset<::Function>> filter_offset = std::nullopt;
@@ -2881,6 +2988,12 @@ UpdateQueryElement::UpdateQueryElement(const ::UpdateQueryElement *root)
                 source_ = source__shared;
                 break;
             }
+            case ::TableSourceUnion::TriplesMapSource: {
+                const auto source__local = static_cast<const ::TriplesMapSource *>(root->source());
+                std::shared_ptr<TriplesMapSource> source__shared = std::make_shared<TriplesMapSource>(source__local);
+                source_ = source__shared;
+                break;
+            }
             default: throw std::runtime_error("unknown union variant");
         }
     }
@@ -3005,6 +3118,12 @@ DeleteQueryElement::DeleteQueryElement(const ::DeleteQueryElement *root)
             case ::TableSourceUnion::TimeSeries: {
                 const auto source__local = static_cast<const ::TimeSeries *>(root->source());
                 std::shared_ptr<TimeSeries> source__shared = std::make_shared<TimeSeries>(source__local);
+                source_ = source__shared;
+                break;
+            }
+            case ::TableSourceUnion::TriplesMapSource: {
+                const auto source__local = static_cast<const ::TriplesMapSource *>(root->source());
+                std::shared_ptr<TriplesMapSource> source__shared = std::make_shared<TriplesMapSource>(source__local);
                 source_ = source__shared;
                 break;
             }
@@ -3245,6 +3364,12 @@ InsertQueryElement::InsertQueryElement(const ::InsertQueryElement *root)
             case ::TableSourceUnion::TimeSeries: {
                 const auto dest__local = static_cast<const ::TimeSeries *>(root->dest());
                 std::shared_ptr<TimeSeries> dest__shared = std::make_shared<TimeSeries>(dest__local);
+                dest_ = dest__shared;
+                break;
+            }
+            case ::TableSourceUnion::TriplesMapSource: {
+                const auto dest__local = static_cast<const ::TriplesMapSource *>(root->dest());
+                std::shared_ptr<TriplesMapSource> dest__shared = std::make_shared<TriplesMapSource>(dest__local);
                 dest_ = dest__shared;
                 break;
             }
@@ -3784,6 +3909,12 @@ TableSource::TableSource(const ::TableSource *root)
                 t_ = t__shared;
                 break;
             }
+            case ::TableSourceUnion::TriplesMapSource: {
+                const auto t__local = static_cast<const ::TriplesMapSource *>(root->t());
+                std::shared_ptr<TriplesMapSource> t__shared = std::make_shared<TriplesMapSource>(t__local);
+                t_ = t__shared;
+                break;
+            }
             default: throw std::runtime_error("unknown union variant");
         }
     }
@@ -3895,6 +4026,12 @@ TableSourceInstance::TableSourceInstance(const ::TableSourceInstance *root)
             case ::TableSourceUnion::TimeSeries: {
                 const auto t__local = static_cast<const ::TimeSeries *>(root->t());
                 std::shared_ptr<TimeSeries> t__shared = std::make_shared<TimeSeries>(t__local);
+                t_ = t__shared;
+                break;
+            }
+            case ::TableSourceUnion::TriplesMapSource: {
+                const auto t__local = static_cast<const ::TriplesMapSource *>(root->t());
+                std::shared_ptr<TriplesMapSource> t__shared = std::make_shared<TriplesMapSource>(t__local);
                 t_ = t__shared;
                 break;
             }

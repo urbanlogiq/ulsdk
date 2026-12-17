@@ -40,7 +40,7 @@ pub const ENUM_MAX_FN: i16 = 32766;
     note = "Use associated constants instead. This will no longer be generated in 2021."
 )]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_FN: [Fn; 209] = [
+pub const ENUM_VALUES_FN: [Fn; 222] = [
     Fn::None,
     Fn::True,
     Fn::False,
@@ -246,6 +246,19 @@ pub const ENUM_VALUES_FN: [Fn; 209] = [
     Fn::StX,
     Fn::StY,
     Fn::DenseRank,
+    Fn::MakeArray,
+    Fn::IriSafe,
+    Fn::RdfLexical,
+    Fn::RdfDatatype,
+    Fn::RdfExpect,
+    Fn::RdfDescribe,
+    Fn::RegexpLike,
+    Fn::RdfValid,
+    Fn::RdfNumber,
+    Fn::RdfIri,
+    Fn::RdfBlank,
+    Fn::RdfCompare,
+    Fn::UlStreamId,
     Fn::CorrelationId,
     Fn::UlTimezone,
     Fn::UlArrayContains,
@@ -462,6 +475,19 @@ impl Fn {
     pub const StX: Self = Self(202);
     pub const StY: Self = Self(203);
     pub const DenseRank: Self = Self(204);
+    pub const MakeArray: Self = Self(205);
+    pub const IriSafe: Self = Self(206);
+    pub const RdfLexical: Self = Self(207);
+    pub const RdfDatatype: Self = Self(208);
+    pub const RdfExpect: Self = Self(209);
+    pub const RdfDescribe: Self = Self(210);
+    pub const RegexpLike: Self = Self(211);
+    pub const RdfValid: Self = Self(212);
+    pub const RdfNumber: Self = Self(213);
+    pub const RdfIri: Self = Self(214);
+    pub const RdfBlank: Self = Self(215);
+    pub const RdfCompare: Self = Self(216);
+    pub const UlStreamId: Self = Self(217);
     pub const CorrelationId: Self = Self(32763);
     pub const UlTimezone: Self = Self(32764);
     pub const UlArrayContains: Self = Self(32765);
@@ -675,6 +701,19 @@ impl Fn {
         Self::StX,
         Self::StY,
         Self::DenseRank,
+        Self::MakeArray,
+        Self::IriSafe,
+        Self::RdfLexical,
+        Self::RdfDatatype,
+        Self::RdfExpect,
+        Self::RdfDescribe,
+        Self::RegexpLike,
+        Self::RdfValid,
+        Self::RdfNumber,
+        Self::RdfIri,
+        Self::RdfBlank,
+        Self::RdfCompare,
+        Self::UlStreamId,
         Self::CorrelationId,
         Self::UlTimezone,
         Self::UlArrayContains,
@@ -888,6 +927,19 @@ impl Fn {
             Self::StX => Some("StX"),
             Self::StY => Some("StY"),
             Self::DenseRank => Some("DenseRank"),
+            Self::MakeArray => Some("MakeArray"),
+            Self::IriSafe => Some("IriSafe"),
+            Self::RdfLexical => Some("RdfLexical"),
+            Self::RdfDatatype => Some("RdfDatatype"),
+            Self::RdfExpect => Some("RdfExpect"),
+            Self::RdfDescribe => Some("RdfDescribe"),
+            Self::RegexpLike => Some("RegexpLike"),
+            Self::RdfValid => Some("RdfValid"),
+            Self::RdfNumber => Some("RdfNumber"),
+            Self::RdfIri => Some("RdfIri"),
+            Self::RdfBlank => Some("RdfBlank"),
+            Self::RdfCompare => Some("RdfCompare"),
+            Self::UlStreamId => Some("UlStreamId"),
             Self::CorrelationId => Some("CorrelationId"),
             Self::UlTimezone => Some("UlTimezone"),
             Self::UlArrayContains => Some("UlArrayContains"),

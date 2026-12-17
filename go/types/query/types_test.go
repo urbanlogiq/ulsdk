@@ -155,6 +155,7 @@ func TestUnionDeleteQueryElementSource(t *testing.T) {
 		&Drive{},
 		&Values{},
 		&TimeSeries{},
+		&TriplesMapSource{},
 	} {
 		o := &DeleteQueryElement{Source: v}
 		got, err := DeleteQueryElementFromBytes(o.ToBytes())
@@ -360,6 +361,7 @@ func TestUnionInsertQueryElementDest(t *testing.T) {
 		&Drive{},
 		&Values{},
 		&TimeSeries{},
+		&TriplesMapSource{},
 	} {
 		o := &InsertQueryElement{Dest: v}
 		got, err := InsertQueryElementFromBytes(o.ToBytes())
@@ -628,6 +630,7 @@ func TestUnionTableSourceT(t *testing.T) {
 		&Drive{},
 		&Values{},
 		&TimeSeries{},
+		&TriplesMapSource{},
 	} {
 		o := &TableSource{T: v}
 		got, err := TableSourceFromBytes(o.ToBytes())
@@ -701,6 +704,7 @@ func TestUnionTableSourceInstanceT(t *testing.T) {
 		&Drive{},
 		&Values{},
 		&TimeSeries{},
+		&TriplesMapSource{},
 	} {
 		o := &TableSourceInstance{T: v}
 		got, err := TableSourceInstanceFromBytes(o.ToBytes())
@@ -720,6 +724,46 @@ func TestDefaultTimeSeries(t *testing.T) {
 	}
 }
 
+
+func TestDefaultTriplesMapSource(t *testing.T) {
+	o := &TriplesMapSource{}
+	if o == nil {
+		t.Fatal("expected non-nil")
+	}
+}
+
+
+func TestVectorPresenceTriplesMapSource(t *testing.T) {
+	o := &TriplesMapSource{}
+	var fbs *generated.TriplesMapSource
+	fbs = generated.GetSizePrefixedRootAsTriplesMapSource(o.ToBytes(), 0)
+	if tbl := fbs.Table(); tbl.Offset(10) != 0 {
+		t.Errorf("Inputs: nil vector is written")
+	}
+	if tbl := fbs.Table(); tbl.Offset(6) != 0 {
+		t.Errorf("Predicates: nil vector is written")
+	}
+	o.Inputs = emptyOf(o.Inputs)
+	o.Predicates = emptyOf(o.Predicates)
+	data := o.ToBytes()
+	fbs = generated.GetSizePrefixedRootAsTriplesMapSource(data, 0)
+	if tbl := fbs.Table(); tbl.Offset(10) == 0 {
+		t.Errorf("Inputs: empty vector is not written")
+	}
+	if tbl := fbs.Table(); tbl.Offset(6) == 0 {
+		t.Errorf("Predicates: empty vector is not written")
+	}
+	got, err := TriplesMapSourceFromBytes(data)
+	if err != nil {
+		t.Fatalf("deserialization failed: %v", err)
+	}
+	if got.Inputs == nil {
+		t.Errorf("Inputs: empty vector is read back as nil")
+	}
+	if got.Predicates == nil {
+		t.Errorf("Predicates: empty vector is read back as nil")
+	}
+}
 
 func TestDefaultUnaryQueryElement(t *testing.T) {
 	o := &UnaryQueryElement{}
@@ -819,6 +863,7 @@ func TestUnionUpdateQueryElementSource(t *testing.T) {
 		&Drive{},
 		&Values{},
 		&TimeSeries{},
+		&TriplesMapSource{},
 	} {
 		o := &UpdateQueryElement{Source: v}
 		got, err := UpdateQueryElementFromBytes(o.ToBytes())

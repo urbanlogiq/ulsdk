@@ -174,6 +174,8 @@ pub enum DataCatalogObjectTy {
     KpiSpec = 22,
     GovernedDocument = 23,
     ViewList = 24,
+    Ontology = 25,
+    TriplesMap = 26,
 }
 
 impl TryFrom<i16> for DataCatalogObjectTy {
@@ -211,6 +213,8 @@ impl DataCatalogObjectTy {
             Self::KpiSpec => Some("KpiSpec"),
             Self::GovernedDocument => Some("GovernedDocument"),
             Self::ViewList => Some("ViewList"),
+            Self::Ontology => Some("Ontology"),
+            Self::TriplesMap => Some("TriplesMap"),
             _ => None,
         }
     }
@@ -244,6 +248,8 @@ impl From<DataCatalogObjectTy> for FbsDataCatalogObjectTy {
             DataCatalogObjectTy::KpiSpec => FbsDataCatalogObjectTy::KpiSpec,
             DataCatalogObjectTy::GovernedDocument => FbsDataCatalogObjectTy::GovernedDocument,
             DataCatalogObjectTy::ViewList => FbsDataCatalogObjectTy::ViewList,
+            DataCatalogObjectTy::Ontology => FbsDataCatalogObjectTy::Ontology,
+            DataCatalogObjectTy::TriplesMap => FbsDataCatalogObjectTy::TriplesMap,
         }
     }
 }
@@ -276,6 +282,8 @@ impl From<FbsDataCatalogObjectTy> for DataCatalogObjectTy {
             22 => Self::KpiSpec,
             23 => Self::GovernedDocument,
             24 => Self::ViewList,
+            25 => Self::Ontology,
+            26 => Self::TriplesMap,
             _ => panic!(
                 "Invalid value {} when constructing DataCatalogObjectTy",
                 fbs.0

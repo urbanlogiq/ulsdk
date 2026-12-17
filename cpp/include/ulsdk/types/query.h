@@ -61,6 +61,7 @@ struct TableOrderBy;
 struct TableSource;
 struct TableSourceInstance;
 struct TimeSeries;
+struct TriplesMapSource;
 struct UnaryQueryElement;
 struct UnsetArgument;
 struct UpdateQueryElement;
@@ -154,7 +155,8 @@ typedef std::variant<
     std::shared_ptr<Placeholder>,
     std::shared_ptr<Drive>,
     std::shared_ptr<Values>,
-    std::shared_ptr<TimeSeries>
+    std::shared_ptr<TimeSeries>,
+    std::shared_ptr<TriplesMapSource>
 > TableSourceUnion;
 
 bool operator==(const TableSourceUnion &lhs, const TableSourceUnion &rhs);
@@ -162,6 +164,7 @@ inline bool operator!=(const TableSourceUnion &lhs, const TableSourceUnion &rhs)
     return !(lhs == rhs);
 }
 
+using ::TriplesFormat;
 using ::TypeHint;
 using ::WindowFrameBoundTy;
 using ::WindowFrameUnits;
@@ -709,6 +712,21 @@ struct TimeSeries {
     }
 };
 
+struct TriplesMapSource {
+    TriplesFormat format_;
+    std::optional<std::vector<std::string>> inputs_;
+    PinnedObjectId mapping_;
+    std::optional<std::vector<std::string>> predicates_;
+
+    TriplesMapSource();
+    TriplesMapSource(const ::TriplesMapSource *root);
+    TriplesMapSource(const std::vector<uint8_t> &bytes);
+    bool operator==(const TriplesMapSource &rhs) const;
+    bool operator!=(const TriplesMapSource &rhs) const {
+        return !(*this == rhs);
+    }
+};
+
 struct UpdateQueryElement {
     std::optional<Function> filter_;
     std::optional<std::vector<TableSource>> from_sources_;
@@ -1014,6 +1032,9 @@ serialize_to(::flatbuffers::FlatBufferBuilder &builder, const Values &);
 ::flatbuffers::Offset<::TimeSeries>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TimeSeries &);
 
+::flatbuffers::Offset<::TriplesMapSource>
+serialize_to(::flatbuffers::FlatBufferBuilder &builder, const TriplesMapSource &);
+
 ::flatbuffers::Offset<::UpdateQueryElement>
 serialize_to(::flatbuffers::FlatBufferBuilder &builder, const UpdateQueryElement &);
 
@@ -1164,6 +1185,9 @@ to_bytes(const Values &o);
 
 std::vector<uint8_t>
 to_bytes(const TimeSeries &o);
+
+std::vector<uint8_t>
+to_bytes(const TriplesMapSource &o);
 
 std::vector<uint8_t>
 to_bytes(const UpdateQueryElement &o);

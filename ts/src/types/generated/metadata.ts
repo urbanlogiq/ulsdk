@@ -280,8 +280,29 @@ conceptBindingsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The columns, in key order, that a table's compacted base is sorted on.
+ * The sort lets time- or key-bounded scans skip row groups on their
+ * statistics. `ul_seq` is always the last key, so rows with equal keys keep
+ * their commit order. Sorting moves rows but does not change their
+ * `ul_seq` values. An empty list keeps commit order. When absent, the
+ * table sorts on its time axis: the TimeSource column, or the conventional
+ * time column when no TimeSource is declared.
+ */
+clusterBy(index: number):string
+clusterBy(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+clusterBy(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+clusterByLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startMetadata(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(23);
 }
 
 static addDisplayName(builder:flatbuffers.Builder, displayNameOffset:flatbuffers.Offset) {
@@ -483,6 +504,22 @@ static startConceptBindingsVector(builder:flatbuffers.Builder, numElems:number) 
   builder.startVector(4, numElems, 4);
 }
 
+static addClusterBy(builder:flatbuffers.Builder, clusterByOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, clusterByOffset, 0);
+}
+
+static createClusterByVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startClusterByVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endMetadata(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -528,7 +565,8 @@ unpack(): MetadataT {
   })(),
     this.needsCallerInputs(),
     this.bb!.createObjList<ForeignKey, ForeignKeyT>(this.foreignKeys.bind(this), this.foreignKeysLength()),
-    this.bb!.createObjList<ConceptBinding, ConceptBindingT>(this.conceptBindings.bind(this), this.conceptBindingsLength())
+    this.bb!.createObjList<ConceptBinding, ConceptBindingT>(this.conceptBindings.bind(this), this.conceptBindingsLength()),
+    this.bb!.createScalarList<string>(this.clusterBy.bind(this), this.clusterByLength())
   );
 }
 
@@ -564,6 +602,7 @@ unpackTo(_o: MetadataT): void {
   _o.needsCallerInputs = this.needsCallerInputs();
   _o.foreignKeys = this.bb!.createObjList<ForeignKey, ForeignKeyT>(this.foreignKeys.bind(this), this.foreignKeysLength());
   _o.conceptBindings = this.bb!.createObjList<ConceptBinding, ConceptBindingT>(this.conceptBindings.bind(this), this.conceptBindingsLength());
+  _o.clusterBy = this.bb!.createScalarList<string>(this.clusterBy.bind(this), this.clusterByLength());
 }
 }
 
@@ -590,7 +629,8 @@ constructor(
   public timeSource: ColumnTimeT|NoTimeT|null = null,
   public needsCallerInputs: boolean = false,
   public foreignKeys: (ForeignKeyT)[] = [],
-  public conceptBindings: (ConceptBindingT)[] = []
+  public conceptBindings: (ConceptBindingT)[] = [],
+  public clusterBy: (string)[] = []
 ){}
 
 
@@ -608,6 +648,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const timeSource = builder.createObjectOffset(this.timeSource);
   const foreignKeys = Metadata.createForeignKeysVector(builder, builder.createObjectOffsetList(this.foreignKeys));
   const conceptBindings = Metadata.createConceptBindingsVector(builder, builder.createObjectOffsetList(this.conceptBindings));
+  const clusterBy = Metadata.createClusterByVector(builder, builder.createObjectOffsetList(this.clusterBy));
 
   Metadata.startMetadata(builder);
   Metadata.addDisplayName(builder, displayName);
@@ -632,6 +673,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   Metadata.addNeedsCallerInputs(builder, this.needsCallerInputs);
   Metadata.addForeignKeys(builder, foreignKeys);
   Metadata.addConceptBindings(builder, conceptBindings);
+  Metadata.addClusterBy(builder, clusterBy);
 
   return Metadata.endMetadata(builder);
 }

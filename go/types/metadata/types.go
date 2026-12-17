@@ -1963,6 +1963,7 @@ func (o *IntegerDisplayString) SerializeTo(builder *flatbuffers.Builder) flatbuf
 
 type Metadata struct {
 	AreaSelection bool
+	ClusterBy []string
 	ConceptBindings []ConceptBinding
 	DatasetCategory uint32
 	Description *string
@@ -1987,6 +1988,12 @@ type Metadata struct {
 func MetadataFromFbs(fbs *generated.Metadata) *Metadata {
 	o := &Metadata{}
 	o.AreaSelection = fbs.AreaSelection()
+	if tbl := fbs.Table(); tbl.Offset(48) != 0 {
+		o.ClusterBy = []string{}
+		for i := 0; i < fbs.ClusterByLength(); i++ {
+			o.ClusterBy = append(o.ClusterBy, string(fbs.ClusterBy(i)))
+		}
+	}
 	if tbl := fbs.Table(); tbl.Offset(46) != 0 {
 		o.ConceptBindings = []ConceptBinding{}
 		for i := 0; i < fbs.ConceptBindingsLength(); i++ {
@@ -2123,6 +2130,18 @@ func (o *Metadata) ToBytes() []byte {
 
 // SerializeTo writes the Metadata into a FlatBuffer builder and returns the offset.
 func (o *Metadata) SerializeTo(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
+	var clusterByVecOffset flatbuffers.UOffsetT
+	if o.ClusterBy != nil {
+		clusterByOffsets := make([]flatbuffers.UOffsetT, len(o.ClusterBy))
+		for i := range o.ClusterBy {
+			clusterByOffsets[i] = builder.CreateString(o.ClusterBy[i])
+		}
+		generated.MetadataStartClusterByVector(builder, len(o.ClusterBy))
+		for i := len(o.ClusterBy) - 1; i >= 0; i-- {
+			builder.PrependUOffsetT(clusterByOffsets[i])
+		}
+		clusterByVecOffset = builder.EndVector(len(o.ClusterBy))
+	}
 	var conceptBindingsVecOffset flatbuffers.UOffsetT
 	if o.ConceptBindings != nil {
 		conceptBindingsOffsets := make([]flatbuffers.UOffsetT, len(o.ConceptBindings))
@@ -2259,6 +2278,7 @@ func (o *Metadata) SerializeTo(builder *flatbuffers.Builder) flatbuffers.UOffset
 	}
 	generated.MetadataStart(builder)
 	generated.MetadataAddAreaSelection(builder, o.AreaSelection)
+	generated.MetadataAddClusterBy(builder, clusterByVecOffset)
 	generated.MetadataAddConceptBindings(builder, conceptBindingsVecOffset)
 	generated.MetadataAddDatasetCategory(builder, generated.DatasetCategory(o.DatasetCategory))
 	generated.MetadataAddDescription(builder, descriptionOffset)

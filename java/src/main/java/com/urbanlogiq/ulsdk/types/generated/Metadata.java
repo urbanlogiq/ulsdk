@@ -157,6 +157,19 @@ public final class Metadata extends com.google.flatbuffers.Table {
   public int conceptBindingsLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
   public ConceptBinding._Vector conceptBindingsVector() { return conceptBindingsVector(new ConceptBinding._Vector()); }
   public ConceptBinding._Vector conceptBindingsVector(ConceptBinding._Vector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The columns, in key order, that a table's compacted base is sorted on.
+   * The sort lets time- or key-bounded scans skip row groups on their
+   * statistics. `ul_seq` is always the last key, so rows with equal keys keep
+   * their commit order. Sorting moves rows but does not change their
+   * `ul_seq` values. An empty list keeps commit order. When absent, the
+   * table sorts on its time axis: the TimeSource column, or the conventional
+   * time column when no TimeSource is declared.
+   */
+  public String clusterBy(int j) { int o = __offset(48); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int clusterByLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector clusterByVector() { return clusterByVector(new StringVector()); }
+  public StringVector clusterByVector(StringVector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createMetadata(FlatBufferBuilder builder,
       int displayNameOffset,
@@ -180,8 +193,10 @@ public final class Metadata extends com.google.flatbuffers.Table {
       int timeSourceOffset,
       boolean needsCallerInputs,
       int foreignKeysOffset,
-      int conceptBindingsOffset) {
-    builder.startTable(22);
+      int conceptBindingsOffset,
+      int clusterByOffset) {
+    builder.startTable(23);
+    Metadata.addClusterBy(builder, clusterByOffset);
     Metadata.addConceptBindings(builder, conceptBindingsOffset);
     Metadata.addForeignKeys(builder, foreignKeysOffset);
     Metadata.addTimeSource(builder, timeSourceOffset);
@@ -207,7 +222,7 @@ public final class Metadata extends com.google.flatbuffers.Table {
     return Metadata.endMetadata(builder);
   }
 
-  public static void startMetadata(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startMetadata(FlatBufferBuilder builder) { builder.startTable(23); }
   public static void addDisplayName(FlatBufferBuilder builder, int displayNameOffset) { builder.addOffset(0, displayNameOffset, 0); }
   public static void addDescription(FlatBufferBuilder builder, int descriptionOffset) { builder.addOffset(1, descriptionOffset, 0); }
   public static void addFields(FlatBufferBuilder builder, int fieldsOffset) { builder.addOffset(2, fieldsOffset, 0); }
@@ -246,6 +261,9 @@ public final class Metadata extends com.google.flatbuffers.Table {
   public static void addConceptBindings(FlatBufferBuilder builder, int conceptBindingsOffset) { builder.addOffset(21, conceptBindingsOffset, 0); }
   public static int createConceptBindingsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startConceptBindingsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addClusterBy(FlatBufferBuilder builder, int clusterByOffset) { builder.addOffset(22, clusterByOffset, 0); }
+  public static int createClusterByVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startClusterByVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endMetadata(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

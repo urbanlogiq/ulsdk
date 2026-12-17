@@ -27,7 +27,7 @@ namespace api {
 namespace datacatalog {
 
 /**
- * Fetch an object at a given content ID revision
+ * Fetch the object at the given revision
  * @param object_id The ID of the object to fetch content from
  * @param content_id The ID of the content to fetch
  * @return The datacatalog object
@@ -62,7 +62,7 @@ get_head_revision(
 );
 
 /**
- * Fetch the object with the given ID at its head revision
+ * Fetch the latest revision of the object with the given ID
  * @param id The ID of the object to fetch
  * @return Object content
  */

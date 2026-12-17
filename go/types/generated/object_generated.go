@@ -35,6 +35,8 @@ const (
 	DataCatalogObjectTyKpiSpec             DataCatalogObjectTy = 22
 	DataCatalogObjectTyGovernedDocument    DataCatalogObjectTy = 23
 	DataCatalogObjectTyViewList            DataCatalogObjectTy = 24
+	DataCatalogObjectTyOntology            DataCatalogObjectTy = 25
+	DataCatalogObjectTyTriplesMap          DataCatalogObjectTy = 26
 )
 
 var EnumNamesDataCatalogObjectTy = map[DataCatalogObjectTy]string{
@@ -63,6 +65,8 @@ var EnumNamesDataCatalogObjectTy = map[DataCatalogObjectTy]string{
 	DataCatalogObjectTyKpiSpec:             "KpiSpec",
 	DataCatalogObjectTyGovernedDocument:    "GovernedDocument",
 	DataCatalogObjectTyViewList:            "ViewList",
+	DataCatalogObjectTyOntology:            "Ontology",
+	DataCatalogObjectTyTriplesMap:          "TriplesMap",
 }
 
 var EnumValuesDataCatalogObjectTy = map[string]DataCatalogObjectTy{
@@ -91,6 +95,8 @@ var EnumValuesDataCatalogObjectTy = map[string]DataCatalogObjectTy{
 	"KpiSpec":             DataCatalogObjectTyKpiSpec,
 	"GovernedDocument":    DataCatalogObjectTyGovernedDocument,
 	"ViewList":            DataCatalogObjectTyViewList,
+	"Ontology":            DataCatalogObjectTyOntology,
+	"TriplesMap":          DataCatalogObjectTyTriplesMap,
 }
 
 func (v DataCatalogObjectTy) String() string {

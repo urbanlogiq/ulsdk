@@ -258,7 +258,7 @@ pub struct File {
 }
 
 fn json_default_file_appendable() -> bool {
-    bool::default()
+    false
 }
 
 impl File {

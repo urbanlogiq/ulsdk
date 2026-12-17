@@ -4684,8 +4684,39 @@ func (rcv *Metadata) ConceptBindingsLength() int {
 /// to `entity_ty` is an open decision; both are carried in parallel for now.
 /// Field slots are positional: this one follows `foreign_keys`, which took
 /// the slot dev stacks first wrote concept bindings into.
+/// The columns, in key order, that a table's compacted base is sorted on.
+/// The sort lets time- or key-bounded scans skip row groups on their
+/// statistics. `ul_seq` is always the last key, so rows with equal keys keep
+/// their commit order. Sorting moves rows but does not change their
+/// `ul_seq` values. An empty list keeps commit order. When absent, the
+/// table sorts on its time axis: the TimeSource column, or the conventional
+/// time column when no TimeSource is declared.
+func (rcv *Metadata) ClusterBy(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *Metadata) ClusterByLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+/// The columns, in key order, that a table's compacted base is sorted on.
+/// The sort lets time- or key-bounded scans skip row groups on their
+/// statistics. `ul_seq` is always the last key, so rows with equal keys keep
+/// their commit order. Sorting moves rows but does not change their
+/// `ul_seq` values. An empty list keeps commit order. When absent, the
+/// table sorts on its time axis: the TimeSource column, or the conventional
+/// time column when no TimeSource is declared.
 func MetadataStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(23)
 }
 func MetadataAddDisplayName(builder *flatbuffers.Builder, displayName flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(displayName), 0)
@@ -4775,6 +4806,12 @@ func MetadataAddConceptBindings(builder *flatbuffers.Builder, conceptBindings fl
 	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(conceptBindings), 0)
 }
 func MetadataStartConceptBindingsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func MetadataAddClusterBy(builder *flatbuffers.Builder, clusterBy flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(clusterBy), 0)
+}
+func MetadataStartClusterByVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return builder.StartVector(4, numElems, 4)
 }
 func MetadataEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {

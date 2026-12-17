@@ -126,6 +126,10 @@ public final class UpdateQueryElement {
             com.google.flatbuffers.Table sourceFbsTable = o.source(new com.urbanlogiq.ulsdk.types.generated.TimeSeries());
             com.urbanlogiq.ulsdk.types.generated.TimeSeries sourceFbsValue = (com.urbanlogiq.ulsdk.types.generated.TimeSeries)sourceFbsTable;
             sourceValue = new com.urbanlogiq.ulsdk.types.TimeSeries(sourceFbsValue);
+        } else if (sourceTy == com.urbanlogiq.ulsdk.types.generated.TableSourceUnion.TriplesMapSource) {
+            com.google.flatbuffers.Table sourceFbsTable = o.source(new com.urbanlogiq.ulsdk.types.generated.TriplesMapSource());
+            com.urbanlogiq.ulsdk.types.generated.TriplesMapSource sourceFbsValue = (com.urbanlogiq.ulsdk.types.generated.TriplesMapSource)sourceFbsTable;
+            sourceValue = new com.urbanlogiq.ulsdk.types.TriplesMapSource(sourceFbsValue);
         }
         if (sourceValue != null) {
             this._source = new com.urbanlogiq.ulsdk.types.TableSourceUnion(sourceValue);

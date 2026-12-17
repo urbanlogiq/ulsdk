@@ -46,6 +46,7 @@ import { TableSource as FbsTableSource, TableSourceT as FbsTableSourceT } from '
 import { TableSourceInstance as FbsTableSourceInstance, TableSourceInstanceT as FbsTableSourceInstanceT } from './generated/table-source-instance';
 import { TableSourceUnion as FbsTableSourceUnion } from './generated/table-source-union';
 import { TimeSeries as FbsTimeSeries, TimeSeriesT as FbsTimeSeriesT } from './generated/time-series';
+import { TriplesMapSource as FbsTriplesMapSource, TriplesMapSourceT as FbsTriplesMapSourceT } from './generated/triples-map-source';
 import { UnaryQueryElement as FbsUnaryQueryElement, UnaryQueryElementT as FbsUnaryQueryElementT } from './generated/unary-query-element';
 import { UnsetArgument as FbsUnsetArgument, UnsetArgumentT as FbsUnsetArgumentT } from './generated/unset-argument';
 import { UpdateQueryElement as FbsUpdateQueryElement, UpdateQueryElementT as FbsUpdateQueryElementT } from './generated/update-query-element';
@@ -2580,7 +2581,110 @@ export class TimeSeries {
   }
 }
 
-export type TableSourceUnion = DataCatalog | Arrow | GraphQuery | QueryTableSource | Vector | Placeholder | Drive | Values | TimeSeries;
+export class TriplesMapSource {
+/**
+ *  Format in which to emit the data.
+ */
+  private _format!: number;
+
+/**
+ *  Additional View columns for Row format. They keep their names and have
+ *  `rdf.role` set to `input`. The output always includes the subject's input columns.
+ */
+  private _inputs!: string[] | null;
+
+/**
+ *  The mapping ID, which permits a specific revision through the PinnedObjectId's
+ *  `cid` field.
+ */
+  private _mapping!: PinnedObjectId;
+
+/**
+ *  Predicates to emit, empty for all predicates.
+ */
+  private _predicates!: string[] | null;
+
+  constructor(arg?: FbsTriplesMapSource | Uint8Array) {
+    if (arg instanceof Uint8Array) {
+      const buf = new flatbuffers.ByteBuffer(arg);
+      const fbs = FbsTriplesMapSource.getSizePrefixedRootAsTriplesMapSource(buf);
+      this._initFromFbs(fbs);
+    } else if (arg instanceof FbsTriplesMapSource) {
+      this._initFromFbs(arg);
+    } else {
+      this._format = 0;
+      this._inputs = null;
+      this._mapping = new PinnedObjectId();
+      this._predicates = null;
+    }
+  }
+
+  private _initFromFbs(fbs: FbsTriplesMapSource): void {
+    this._format = fbs.format();
+    if (fbs.inputsLength() > 0) {
+      this._inputs = Array.from({ length: fbs.inputsLength() }, (_, i) => fbs.inputs(i) ?? '');
+    } else {
+      this._inputs = null;
+    }
+    const mappingVal = fbs.mapping();
+    this._mapping = mappingVal ? new PinnedObjectId(mappingVal) : new PinnedObjectId();
+    if (fbs.predicatesLength() > 0) {
+      this._predicates = Array.from({ length: fbs.predicatesLength() }, (_, i) => fbs.predicates(i) ?? '');
+    } else {
+      this._predicates = null;
+    }
+  }
+
+  get format(): number {
+    return this._format;
+  }
+
+  set format(value: number) {
+    this._format = value;
+  }
+
+  get inputs(): string[] | null {
+    return this._inputs;
+  }
+
+  set inputs(value: string[] | null) {
+    this._inputs = value;
+  }
+
+  get mapping(): PinnedObjectId {
+    return this._mapping;
+  }
+
+  set mapping(value: PinnedObjectId) {
+    this._mapping = value;
+  }
+
+  get predicates(): string[] | null {
+    return this._predicates;
+  }
+
+  set predicates(value: string[] | null) {
+    this._predicates = value;
+  }
+
+  toFbsT(): FbsTriplesMapSourceT {
+    const t = new FbsTriplesMapSourceT();
+    t.format = this._format;
+    t.inputs = this._inputs ?? [];
+    t.mapping = this._mapping.toFbsT();
+    t.predicates = this._predicates ?? [];
+    return t;
+  }
+
+  toBytes(): Uint8Array {
+    const builder = new flatbuffers.Builder();
+    const offset = this.toFbsT().pack(builder);
+    builder.finishSizePrefixed(offset);
+    return builder.asUint8Array();
+  }
+}
+
+export type TableSourceUnion = DataCatalog | Arrow | GraphQuery | QueryTableSource | Vector | Placeholder | Drive | Values | TimeSeries | TriplesMapSource;
 
 export class UpdateQueryElement {
   private _filter!: Function | null;
@@ -2668,6 +2772,9 @@ export class UpdateQueryElement {
     } else if (sourceTy === FbsTableSourceUnion.TimeSeries) {
       const sourceFbsVal = fbs.source(new FbsTimeSeries());
       this._source = sourceFbsVal ? new TimeSeries(sourceFbsVal) : null;
+    } else if (sourceTy === FbsTableSourceUnion.TriplesMapSource) {
+      const sourceFbsVal = fbs.source(new FbsTriplesMapSource());
+      this._source = sourceFbsVal ? new TriplesMapSource(sourceFbsVal) : null;
     } else {
       this._source = null;
     }
@@ -2746,6 +2853,9 @@ export class UpdateQueryElement {
     } else if (this._source instanceof TimeSeries) {
       t.sourceType = FbsTableSourceUnion.TimeSeries;
       t.source = this._source.toFbsT();
+    } else if (this._source instanceof TriplesMapSource) {
+      t.sourceType = FbsTableSourceUnion.TriplesMapSource;
+      t.source = this._source.toFbsT();
     }
     return t;
   }
@@ -2807,6 +2917,9 @@ export class DeleteQueryElement {
     } else if (sourceTy === FbsTableSourceUnion.TimeSeries) {
       const sourceFbsVal = fbs.source(new FbsTimeSeries());
       this._source = sourceFbsVal ? new TimeSeries(sourceFbsVal) : null;
+    } else if (sourceTy === FbsTableSourceUnion.TriplesMapSource) {
+      const sourceFbsVal = fbs.source(new FbsTriplesMapSource());
+      this._source = sourceFbsVal ? new TriplesMapSource(sourceFbsVal) : null;
     } else {
       this._source = null;
     }
@@ -2857,6 +2970,9 @@ export class DeleteQueryElement {
       t.source = this._source.toFbsT();
     } else if (this._source instanceof TimeSeries) {
       t.sourceType = FbsTableSourceUnion.TimeSeries;
+      t.source = this._source.toFbsT();
+    } else if (this._source instanceof TriplesMapSource) {
+      t.sourceType = FbsTableSourceUnion.TriplesMapSource;
       t.source = this._source.toFbsT();
     }
     return t;
@@ -3002,6 +3118,9 @@ export class InsertQueryElement {
     } else if (destTy === FbsTableSourceUnion.TimeSeries) {
       const destFbsVal = fbs.dest(new FbsTimeSeries());
       this._dest = destFbsVal ? new TimeSeries(destFbsVal) : null;
+    } else if (destTy === FbsTableSourceUnion.TriplesMapSource) {
+      const destFbsVal = fbs.dest(new FbsTriplesMapSource());
+      this._dest = destFbsVal ? new TriplesMapSource(destFbsVal) : null;
     } else {
       this._dest = null;
     }
@@ -3086,6 +3205,9 @@ export class InsertQueryElement {
     } else if (this._dest instanceof TimeSeries) {
       t.destType = FbsTableSourceUnion.TimeSeries;
       t.dest = this._dest.toFbsT();
+    } else if (this._dest instanceof TriplesMapSource) {
+      t.destType = FbsTableSourceUnion.TriplesMapSource;
+      t.dest = this._dest.toFbsT();
     }
     t.onConflict = this._onConflict ? this._onConflict.toFbsT() : null;
     t.returning = this._returning ?? [];
@@ -3169,6 +3291,8 @@ export type QueryElementUnion = UnaryQueryElement | BinaryQueryElement | UpdateQ
  *  carries what the author wrote.
  */
 export { SetQuantifier } from './generated/set-quantifier';
+
+export { TriplesFormat } from './generated/triples-format';
 
 export { TypeHint } from './generated/type-hint';
 
@@ -3550,6 +3674,9 @@ export class TableSource {
     } else if (tTy === FbsTableSourceUnion.TimeSeries) {
       const tFbsVal = fbs.t(new FbsTimeSeries());
       this._t = tFbsVal ? new TimeSeries(tFbsVal) : null;
+    } else if (tTy === FbsTableSourceUnion.TriplesMapSource) {
+      const tFbsVal = fbs.t(new FbsTriplesMapSource());
+      this._t = tFbsVal ? new TriplesMapSource(tFbsVal) : null;
     } else {
       this._t = null;
     }
@@ -3628,6 +3755,9 @@ export class TableSource {
     } else if (this._t instanceof TimeSeries) {
       t.tType = FbsTableSourceUnion.TimeSeries;
       t.t = this._t.toFbsT();
+    } else if (this._t instanceof TriplesMapSource) {
+      t.tType = FbsTableSourceUnion.TriplesMapSource;
+      t.t = this._t.toFbsT();
     }
     return t;
   }
@@ -3684,6 +3814,9 @@ export class TableSourceInstance {
     } else if (tTy === FbsTableSourceUnion.TimeSeries) {
       const tFbsVal = fbs.t(new FbsTimeSeries());
       this._t = tFbsVal ? new TimeSeries(tFbsVal) : null;
+    } else if (tTy === FbsTableSourceUnion.TriplesMapSource) {
+      const tFbsVal = fbs.t(new FbsTriplesMapSource());
+      this._t = tFbsVal ? new TriplesMapSource(tFbsVal) : null;
     } else {
       this._t = null;
     }
@@ -3725,6 +3858,9 @@ export class TableSourceInstance {
       t.t = this._t.toFbsT();
     } else if (this._t instanceof TimeSeries) {
       t.tType = FbsTableSourceUnion.TimeSeries;
+      t.t = this._t.toFbsT();
+    } else if (this._t instanceof TriplesMapSource) {
+      t.tType = FbsTableSourceUnion.TriplesMapSource;
       t.t = this._t.toFbsT();
     }
     return t;
